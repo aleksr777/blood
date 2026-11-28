@@ -52,7 +52,7 @@ it.each([
   chooseCount(label, 'Не было');
   expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ [name]: '0' }));
   fireEvent.change(countInput('Количество беременностей'), { target: { value: '3' } });
-  chooseCount(label, 'Количество:');
+  chooseCount(label, 'Было:');
   fireEvent.change(countInput(label), { target: { value: '3' } });
   expect(countInput(label).max).toBe('3');
   expect(countInput(label).value).toBe('3');
@@ -73,7 +73,7 @@ it('clears only excessive counts when the pregnancy count is decreased', () => {
   });
   expect(countRadio('Количество родов', 'Не известно').checked).toBe(true);
   expect(countInput('Самопроизвольные аборты в анамнезе').value).toBe('2');
-  chooseCount('Количество родов', 'Количество:');
+  chooseCount('Количество родов', 'Было:');
   fireEvent.change(countInput('Количество родов'), { target: { value: '4' } });
   fireEvent.change(countInput('Самопроизвольные аборты в анамнезе'), {
     target: { value: '4' },

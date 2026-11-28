@@ -53,7 +53,7 @@ it('keeps the selected count accessible without displaying a checkmark', () => {
       onChange={vi.fn()}
     />,
   );
-  const selected = screen.getByRole('radio', { name: 'Количество:' }) as HTMLInputElement;
+  const selected = screen.getByRole('radio', { name: 'Было:' }) as HTMLInputElement;
   expect(selected.checked).toBe(true);
   expect((screen.getByRole('spinbutton') as HTMLInputElement).value).toBe('2');
   expect(document.body.textContent).not.toContain('✓');

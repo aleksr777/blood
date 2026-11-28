@@ -47,7 +47,7 @@ it.each(['Не было', 'Не известно'])(
     render(<Form />);
     const chooseBirths = (value: string) => {
       if (value === '1') {
-        chooseCount('Количество родов', 'Количество:');
+        chooseCount('Количество родов', 'Было:');
         fireEvent.change(countInput('Количество родов'), { target: { value } });
       } else chooseCount('Количество родов', value);
     };

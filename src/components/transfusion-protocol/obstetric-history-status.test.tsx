@@ -48,7 +48,7 @@ it('prints unknown values separately and hides inactive newborn history', () => 
       for (const countLabel of labels.slice(1, 3)) {
         const input = countInput(countLabel);
         expect(input.max).toBe('99');
-        chooseCount(countLabel, 'Количество:');
+        chooseCount(countLabel, 'Было:');
         fireEvent.change(input, { target: { value: '99' } });
         expect(input.value).toBe('99');
         fireEvent.change(input, { target: { value: '100' } });
@@ -62,7 +62,7 @@ it('prints unknown values separately and hides inactive newborn history', () => 
       'Количество самопроизвольных абортов - не известно.',
   );
   expect(message.closest('td')?.getAttribute('colspan')).toBe('6');
-  chooseCount('Количество беременностей', 'Количество:');
+  chooseCount('Количество беременностей', 'Было:');
   fireEvent.change(countInput('Количество беременностей'), { target: { value: '2' } });
   expect(screen.getByText(/Количество беременностей в анамнезе - 2/)).toBeTruthy();
   expect(screen.getByText(/Количество родов - не известно/)).toBeTruthy();
@@ -92,7 +92,7 @@ it('keeps a legacy unknown snapshot untouched until editing an individual field'
   expect(onChange).not.toHaveBeenCalled();
   for (const label of labels.slice(0, 3))
     expect(countRadio(label, 'Не известно').checked).toBe(true);
-  chooseCount('Количество беременностей', 'Количество:');
+  chooseCount('Количество беременностей', 'Было:');
   fireEvent.change(countInput('Количество беременностей'), { target: { value: '2' } });
   expect(onChange).toHaveBeenCalledWith({
     recipientObstetricHistoryStatus: 'known',

@@ -1,5 +1,5 @@
-import { FormSelect } from '../form-input/form-input';
 import { BoundedIntegerInput } from '../bounded-integer-input/bounded-integer-input';
+import { CustomSelectField } from '../transfusion-protocol/custom-select-field';
 import { indicationOptionsForComponent, TRANSFUSION_INDICATIONS } from './component-request-447n';
 import type { ComponentRequestDetailsValues } from './component-request-details-types';
 import styles from './component-request-details-modal.module.css';
@@ -42,23 +42,24 @@ export const ComponentRequestQuantityFields = ({
       </label>
       <label className={styles.wide}>
         <span>Код показания к трансфузии (графа 8)</span>
-        <FormSelect
+        <CustomSelectField
           name="transfusionIndicationCode"
+          label="Код показания к трансфузии (графа 8)"
+          emptyLabel=""
+          options={[
+            ...(selectedIndication && !indications.includes(selectedIndication)
+              ? [
+                  {
+                    value: selectedIndication.code,
+                    label: `${selectedIndication.code} — ${selectedIndication.label}`,
+                  },
+                ]
+              : []),
+            ...indications.map(({ code, label }) => ({ value: code, label: `${code} — ${label}` })),
+          ]}
           value={values.transfusionIndicationCode}
-          onChange={(event) => onChange({ transfusionIndicationCode: event.target.value })}
-        >
-          <option value="" aria-label="Не указано" />
-          {selectedIndication && !indications.includes(selectedIndication) && (
-            <option value={selectedIndication.code}>
-              {selectedIndication.code} — {selectedIndication.label}
-            </option>
-          )}
-          {indications.map(({ code, label }) => (
-            <option key={code} value={code}>
-              {code} — {label}
-            </option>
-          ))}
-        </FormSelect>
+          onChange={(next) => onChange({ transfusionIndicationCode: next })}
+        />
       </label>
     </div>
   </fieldset>

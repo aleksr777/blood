@@ -78,30 +78,35 @@
   }
 }
 
-.departmentField {
+.dropdownField {
   position: relative;
   min-width: 0;
 }
 
-.departmentControl {
+.dropdownTextControl {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.departmentControl > input {
+.dropdownTextControl > input {
   min-width: 0;
+  border-radius: var(--control-radius) 0 0 var(--control-radius);
 }
 
-.departmentControl > input[readonly]:not(:disabled) {
+.dropdownTextControl > input[readonly]:not(:disabled) {
   background: var(--ui-surface);
   color: var(--ui-text-strong);
 }
 
-.departmentControl > input:has(+ .historyToggle) {
-  border-radius: var(--control-radius) 0 0 var(--control-radius);
+.dropdownToggle,
+.customSelectArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
 }
 
-.historyToggle {
+.dropdownToggle {
   align-self: center;
   width: var(--button-height);
   height: var(--button-height);
@@ -112,21 +117,20 @@
   background: var(--ui-surface);
   color: var(--ui-text-muted);
   cursor: pointer;
-  font-size: 1rem;
 }
 
-.historyToggle:focus-visible {
+.dropdownToggle:focus-visible {
   background: var(--ui-surface-soft);
   color: var(--ui-accent);
 }
 
-.historyToggle:disabled {
+.dropdownToggle:disabled {
   background: var(--ui-disabled-background);
   color: var(--ui-text-disabled);
   cursor: default;
 }
 
-.historyDropdown {
+.dropdownMenu {
   composes: ui-menu-surface from global;
   --dropdown-motion-duration: 120ms;
   --dropdown-motion-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -157,7 +161,7 @@
     visibility 0s linear var(--dropdown-motion-duration);
 }
 
-.historyDropdownCompact {
+.dropdownMenuCompact {
   right: auto;
   left: 50%;
   min-width: 7.5rem;
@@ -167,18 +171,18 @@
   font-size: 0.78rem;
 }
 
-.departmentField[data-dropdown-placement='above'] .historyDropdown {
+.dropdownField[data-dropdown-placement='above'] .dropdownMenu {
   top: auto;
   bottom: calc(100% + 0.3rem);
   transform-origin: bottom center;
 }
 
-.historyDropdownCompact .customSelectOption {
+.dropdownMenuCompact .customSelectOption {
   padding: 0.2rem 0.4rem;
   white-space: nowrap;
 }
 
-.historyDropdown[data-state='open'] {
+.dropdownMenu[data-state='open'] {
   opacity: 1;
   visibility: visible;
   transform: translateY(0) scale(1);
@@ -217,7 +221,7 @@
   display: block;
 }
 
-.historyDropdownWrap .historyValue {
+.dropdownMenuWrap .historyValue {
   overflow-wrap: anywhere;
   white-space: normal;
 }
@@ -389,10 +393,7 @@
 }
 
 .customSelectArrow {
-  display: flex;
   align-self: stretch;
-  align-items: center;
-  justify-content: center;
   border-left: 1px solid var(--select-divider, var(--select-border));
   color: inherit;
 }

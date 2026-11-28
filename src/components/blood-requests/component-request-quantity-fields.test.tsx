@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { ComponentRequestQuantityFields } from './component-request-quantity-fields';
 import { TRANSFUSION_INDICATIONS } from './component-request-447n';
@@ -32,14 +32,21 @@ it('allows a selected transfusion indication to be cleared using the blank first
     );
   };
   render(<Field />);
-  const select = screen.getByRole('combobox', {
+  const select = screen.getByRole('button', {
     name: 'Код показания к трансфузии (графа 8)',
-  }) as HTMLSelectElement;
-  expect(select.options[0].value).toBe('');
-  expect(select.options[0].textContent).toBe('');
+  });
+  fireEvent.click(select);
+  const list = screen.getByRole('listbox', { name: 'Код показания к трансфузии (графа 8)' });
+  const empty = within(list).getAllByRole('option')[0];
+  expect(empty.textContent).toBe('');
   expect(screen.queryByText('Выберите показание')).toBeNull();
-  fireEvent.change(select, { target: { value: '1.1' } });
-  expect(select.value).toBe('1.1');
-  fireEvent.change(select, { target: { value: '' } });
-  expect(select.value).toBe('');
+  fireEvent.click(within(list).getByRole('option', { name: /^1\.1 —/ }));
+  expect(select.textContent).toContain('1.1 —');
+  fireEvent.click(select);
+  fireEvent.click(
+    within(list).getByRole('option', {
+      name: 'Очистить поле: Код показания к трансфузии (графа 8)',
+    }),
+  );
+  expect(select.textContent).not.toContain('1.1');
 });

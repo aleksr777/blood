@@ -30,12 +30,13 @@ it('keeps indications and hemacon data within their own page after navigation', 
   await navigate('Заявка в трансфузиологический кабинет', 'component-request');
   openRequest();
   const request = within(screen.getByRole('dialog'));
-  const indication = request.getByLabelText(
-    'Код показания к трансфузии (графа 8)',
-  ) as HTMLSelectElement;
-  const code = [...indication.options].find((option) => option.value)?.value;
-  expect(code).toBeTruthy();
-  fireEvent.change(indication, { target: { value: code } });
+  const indication = request.getByRole('button', {
+    name: 'Код показания к трансфузии (графа 8)',
+  });
+  fireEvent.click(indication);
+  const firstOption = request.getByRole('option', { name: /^1\.1 —/ });
+  const code = '1.1';
+  fireEvent.click(firstOption);
   closeEditor();
   await waitFor(() => expect(readDraft(requestKey).transfusionIndicationCode).toBe(code));
   expect(readDraft(requestKey).indicationValues.indicationRbcHemicHypoxia).toBeUndefined();
@@ -89,12 +90,10 @@ it('keeps indications and hemacon data within their own page after navigation', 
   await navigate('Заявка в трансфузиологический кабинет', 'component-request');
   openRequest();
   expect(
-    (
-      within(screen.getByRole('dialog')).getByLabelText(
-        'Код показания к трансфузии (графа 8)',
-      ) as HTMLSelectElement
-    ).value,
-  ).toBe(code);
+    within(screen.getByRole('dialog')).getByRole('button', {
+      name: 'Код показания к трансфузии (графа 8)',
+    }).textContent,
+  ).toContain(`${code} —`);
   closeEditor();
   await navigate('Протокол трансфузии', 'protocol');
   openProtocol();

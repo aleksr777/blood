@@ -42,11 +42,6 @@ export const FormCheckbox = forwardRef<
 >((props, ref) => <FormInput {...props} ref={ref} type="checkbox" />);
 FormCheckbox.displayName = 'FormCheckbox';
 
-export const FormSelect = forwardRef<HTMLSelectElement, ComponentPropsWithoutRef<'select'>>(
-  (props, ref) => <select {...props} ref={ref} />,
-);
-FormSelect.displayName = 'FormSelect';
-
 export const FormTextarea = forwardRef<HTMLTextAreaElement, ComponentPropsWithoutRef<'textarea'>>(
   ({ maxLength = TEXTAREA_MAX_LENGTH, ...props }, ref) => (
     <textarea {...props} ref={ref} maxLength={maxLength} />

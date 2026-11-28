@@ -166,9 +166,8 @@ it('сохраняет новые графы приложения № 17 чер�
   expect((componentInput as HTMLInputElement).value).toBe(
     'ЭВ-Л. Эритроцитная взвесь лейкоредуцированная',
   );
-  fireEvent.change(dialog.getByLabelText('Код показания к трансфузии (графа 8)'), {
-    target: { value: '1.1' },
-  });
+  fireEvent.click(dialog.getByRole('button', { name: 'Код показания к трансфузии (графа 8)' }));
+  fireEvent.click(dialog.getByRole('option', { name: /^1\.1 —/ }));
   fireEvent.change(dialog.getByRole('textbox', { name: /Показание для индивидуального подбора/ }), {
     target: { value: '3 — Аллоиммунные антитела к эритроцитам' },
   });
@@ -207,8 +206,8 @@ it('при смене группы показывает только её код
   chooseCode('КРИО-Л. Криопреципитат лиофилизированный');
   expect(componentInput.value).toBe('КРИО-Л. Криопреципитат лиофилизированный');
   expect(
-    (dialog.getByLabelText('Код показания к трансфузии (графа 8)') as HTMLSelectElement).value,
-  ).toBe('');
+    dialog.getByRole('button', { name: 'Код показания к трансфузии (графа 8)' }).textContent,
+  ).not.toContain('1.1');
   fireEvent(screen.getByRole('dialog'), new Event('cancel', { bubbles: true, cancelable: true }));
   expect(screen.getByText('КРИО-Л')).toBeTruthy();
 });

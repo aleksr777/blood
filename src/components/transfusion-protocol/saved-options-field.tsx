@@ -5,7 +5,7 @@ import { useSavedOptions } from './use-saved-options';
 import { SavedOptionItem } from './saved-option-item';
 import { EmptyInputOption } from './empty-input-option';
 import { LoadingIndicator } from '../loading-indicator/loading-indicator';
-import { useOverlayDropdown } from './use-overlay-dropdown';
+import { DropdownField } from './dropdown-field';
 import styles from './protocol-editor.module.css';
 const normalizeValue = (value: string) =>
   value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('ru-RU');
@@ -39,7 +39,6 @@ export const SavedOptionsField = ({
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const manualValue = useRef<string | null>(null);
-  const { rootRef, dropdownRef, dropdownState } = useOverlayDropdown(open, setOpen);
   const { items, status, rename, remove } = useSavedOptions({
     category,
     value,
@@ -61,94 +60,91 @@ export const SavedOptionsField = ({
   const readOnly = hasFixedOptions && Boolean(value) && isListed && value !== manualValue.current;
 
   return (
-    <div ref={rootRef} className={styles.departmentField}>
-      <div className={styles.departmentControl}>
-        <FormInput
-          ref={inputRef}
-          name={name}
-          aria-label={label}
-          type="text"
-          autoComplete="off"
-          value={value}
-          disabled={disabled}
-          readOnly={readOnly}
-          onChange={(event) => {
-            manualValue.current = event.target.value;
-            onChange(event.target.value);
-          }}
-        />
-        <button
-          type="button"
-          className={styles.historyToggle}
-          aria-label={toggleLabel ?? `Показать сохранённые варианты: ${label}`}
-          aria-expanded={open}
-          disabled={disabled}
-          onClick={() => setOpen((current) => !current)}
-        >
-          ▾
-        </button>
-      </div>
-      <div
-        ref={dropdownRef}
-        className={[styles.historyDropdown, wrapOptions ? styles.historyDropdownWrap : '']
-          .filter(Boolean)
-          .join(' ')}
-        data-state={dropdownState}
-        aria-hidden={dropdownState !== 'open'}
-      >
-        {hasFixedOptions && (
-          <EmptyInputOption
-            label={label}
-            onSelect={() => {
-              manualValue.current = '';
-              onChange('');
-              setOpen(false);
-              inputRef.current?.focus();
+    <DropdownField
+      open={open}
+      setOpen={setOpen}
+      wrapOptions={wrapOptions}
+      control={
+        <div className={styles.dropdownTextControl}>
+          <FormInput
+            ref={inputRef}
+            name={name}
+            aria-label={label}
+            type="text"
+            autoComplete="off"
+            value={value}
+            disabled={disabled}
+            readOnly={readOnly}
+            onChange={(event) => {
+              manualValue.current = event.target.value;
+              onChange(event.target.value);
             }}
           />
-        )}
-        {editableItems.length === 0 && fixedOptions.length === 0 ? (
-          <div className={styles.historyEmpty}>
-            {status === 'loading' ? (
-              <LoadingIndicator label="Загрузка сохранённых вариантов." compact />
-            ) : (
-              emptyText
-            )}
-          </div>
-        ) : (
-          editableItems.map((item) => (
-            <SavedOptionItem
-              editable
-              key={item.id}
-              item={item}
-              label={label}
-              onSelect={(selected) => {
-                manualValue.current = null;
-                onChange(selected.value);
-                setOpen(false);
-              }}
-              onRename={rename}
-              onRemove={remove}
-            />
-          ))
-        )}
-        {fixedOptions.map((option) => (
-          <div key={option} className={styles.historyFixedRow}>
-            <button
-              type="button"
-              className={styles.historyValue}
-              title={option}
-              onClick={() => {
-                manualValue.current = null;
-                onChange(option);
-                setOpen(false);
-              }}
-            >
-              {option}
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
+          <button
+            type="button"
+            className={styles.dropdownToggle}
+            aria-label={toggleLabel ?? `Показать сохранённые варианты: ${label}`}
+            aria-expanded={open}
+            disabled={disabled}
+            onClick={() => setOpen((current) => !current)}
+          >
+            ▾
+          </button>
+        </div>
+      }
+    >
+      {hasFixedOptions && (
+        <EmptyInputOption
+          label={label}
+          onSelect={() => {
+            manualValue.current = '';
+            onChange('');
+            setOpen(false);
+            inputRef.current?.focus();
+          }}
+        />
+      )}
+      {editableItems.length === 0 && fixedOptions.length === 0 ? (
+        <div className={styles.historyEmpty}>
+          {status === 'loading' ? (
+            <LoadingIndicator label="Загрузка сохранённых вариантов." compact />
+          ) : (
+            emptyText
+          )}
+        </div>
+      ) : (
+        editableItems.map((item) => (
+          <SavedOptionItem
+            editable
+            key={item.id}
+            item={item}
+            label={label}
+            onSelect={(selected) => {
+              manualValue.current = null;
+              onChange(selected.value);
+              setOpen(false);
+            }}
+            onRename={rename}
+            onRemove={remove}
+          />
+        ))
+      )}
+      {fixedOptions.map((option) => (
+        <div key={option} className={styles.historyFixedRow}>
+          <button
+            type="button"
+            className={styles.historyValue}
+            title={option}
+            onClick={() => {
+              manualValue.current = null;
+              onChange(option);
+              setOpen(false);
+            }}
+          >
+            {option}
+          </button>
+        </div>
+      ))}
+    </DropdownField>
   );
 };

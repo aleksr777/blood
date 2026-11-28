@@ -29,6 +29,7 @@ export const RecipientDataForm = ({
   return (
     <form
       noValidate
+      autoComplete="off"
       onSubmit={(event) => {
         event.preventDefault();
         if (!busy) onSubmit();

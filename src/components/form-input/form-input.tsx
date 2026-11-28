@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { TemporalInput } from './temporal-input';
+import { browserInputHintsOff } from './browser-input-hints';
 
 export const TEXT_INPUT_MAX_LENGTH = 255;
 export const TEXTAREA_MAX_LENGTH = 2000;
@@ -27,6 +28,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
     return (
       <input
         {...props}
+        {...browserInputHintsOff}
         ref={ref}
         type={type}
         maxLength={maxLength ?? (textTypes.has(type) ? TEXT_INPUT_MAX_LENGTH : undefined)}
@@ -44,7 +46,7 @@ FormCheckbox.displayName = 'FormCheckbox';
 
 export const FormTextarea = forwardRef<HTMLTextAreaElement, ComponentPropsWithoutRef<'textarea'>>(
   ({ maxLength = TEXTAREA_MAX_LENGTH, ...props }, ref) => (
-    <textarea {...props} ref={ref} maxLength={maxLength} />
+    <textarea {...props} {...browserInputHintsOff} ref={ref} maxLength={maxLength} />
   ),
 );
 FormTextarea.displayName = 'FormTextarea';

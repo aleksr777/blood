@@ -3,5 +3,4 @@ export const browserInputHintsOff = {
   autoComplete: 'off',
   autoCorrect: 'off',
   autoCapitalize: 'off',
-  spellCheck: false,
 } as const;

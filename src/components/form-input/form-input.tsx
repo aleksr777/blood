@@ -31,6 +31,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
         {...browserInputHintsOff}
         ref={ref}
         type={type}
+        spellCheck={props.spellCheck ?? (type === 'text' || type === 'search')}
         maxLength={maxLength ?? (textTypes.has(type) ? TEXT_INPUT_MAX_LENGTH : undefined)}
       />
     );
@@ -46,7 +47,13 @@ FormCheckbox.displayName = 'FormCheckbox';
 
 export const FormTextarea = forwardRef<HTMLTextAreaElement, ComponentPropsWithoutRef<'textarea'>>(
   ({ maxLength = TEXTAREA_MAX_LENGTH, ...props }, ref) => (
-    <textarea {...props} {...browserInputHintsOff} ref={ref} maxLength={maxLength} />
+    <textarea
+      {...props}
+      {...browserInputHintsOff}
+      ref={ref}
+      spellCheck={props.spellCheck ?? true}
+      maxLength={maxLength}
+    />
   ),
 );
 FormTextarea.displayName = 'FormTextarea';

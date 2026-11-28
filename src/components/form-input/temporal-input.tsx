@@ -88,6 +88,7 @@ export const TemporalInput = forwardRef<HTMLInputElement, Props>(
           {...browserInputHintsOff}
           ref={inputRef}
           type="text"
+          spellCheck={false}
           inputMode="numeric"
           placeholder={type === 'date' ? '--.--.----' : '--:--'}
           maxLength={type === 'date' ? 10 : 5}

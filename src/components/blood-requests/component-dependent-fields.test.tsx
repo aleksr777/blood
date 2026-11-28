@@ -101,7 +101,7 @@ it('блокирует поля заявки до выбора группы ко
   fireEvent.click(screen.getByRole('button', { name: 'Эритроциты' }));
   expect(dependent.disabled).toBe(false);
   expect(quantity.matches(':disabled')).toBe(false);
-  const indicationSelect = screen.getByRole('combobox', {
+  const indicationSelect = screen.getByRole('textbox', {
     name: 'Код показания к трансфузии (графа 8)',
   });
   expect(indicationSelect.matches(':disabled')).toBe(false);

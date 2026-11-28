@@ -14,12 +14,16 @@ import type { RequestEditorField } from './request-editor-modal';
 import {
   INDIVIDUAL_SELECTION_INDICATIONS,
   INDIVIDUAL_SELECTION_REASON_CATEGORY,
+  TRANSFUSION_INDICATIONS,
+  formatTransfusionIndication,
+  transfusionIndicationOptionCategory,
 } from './component-request-447n';
 
 type RequestOptionValues = {
   department?: string;
   requiredComponent?: string;
   componentCode?: string;
+  transfusionIndicationCode?: string;
   indicationValues?: ProtocolValues;
   individualSelectionRequired?: string;
   individualSelectionCode?: string;
@@ -74,6 +78,19 @@ export const persistRequestOptions = (
         name: values.requiredComponent.trim(),
       }),
       fixedOptions: componentCatalogForGroup(group).map(formatCodedComponent),
+    });
+  }
+
+  const transfusionIndication = values.transfusionIndicationCode?.trim();
+  if (
+    group &&
+    transfusionIndication &&
+    !TRANSFUSION_INDICATIONS.some(({ code }) => code === transfusionIndication)
+  ) {
+    choices.push({
+      category: transfusionIndicationOptionCategory(group),
+      value: transfusionIndication,
+      fixedOptions: TRANSFUSION_INDICATIONS.map(formatTransfusionIndication),
     });
   }
 

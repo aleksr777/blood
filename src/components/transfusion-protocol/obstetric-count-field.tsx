@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FormInput } from '../form-input/form-input';
 import { RadioOption } from '../radio-option/radio-option';
 import { obstetricCountLabel, OBSTETRIC_UNKNOWN } from './obstetric-history';
+import { obstetricCountForm } from './obstetric-count-forms';
 import styles from './recipient-history-fields.module.css';
 
 type Props = {
@@ -17,6 +18,7 @@ export const ObstetricCountField = ({ name, label, value, maximum, onChange }: P
   const selected = obstetricCountLabel(value);
   const hasCount = /^\d+$/.test(value) && Number(value) > 0;
   const countSelected = hasCount || editingCount;
+  const countUnit = hasCount ? obstetricCountForm(name, value) : '';
 
   useEffect(() => {
     if (value) setEditingCount(false);
@@ -54,11 +56,11 @@ export const ObstetricCountField = ({ name, label, value, maximum, onChange }: P
               if (!checked || !hasCount) onChange('');
             }}
           >
-            Количество:
+            Было:
           </RadioOption>
           <FormInput
             name={`${name}Quantity`}
-            aria-label={`Количество: ${label}`}
+            aria-label={`Было: ${label}`}
             type="number"
             inputMode="numeric"
             min={1}
@@ -84,6 +86,7 @@ export const ObstetricCountField = ({ name, label, value, maximum, onChange }: P
               }
             }}
           />
+          {countUnit && <span className={styles.countUnit}>{countUnit}</span>}
         </div>
       </div>
     </div>

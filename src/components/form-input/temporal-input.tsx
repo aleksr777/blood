@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { DatePicker } from './date-picker';
 import { TimePicker } from './time-picker';
+import { browserInputHintsOff } from './browser-input-hints';
 import {
   formatDateInput,
   formatTemporalDraft,
@@ -84,10 +85,11 @@ export const TemporalInput = forwardRef<HTMLInputElement, Props>(
       <span className={`${styles.control} ${type === 'time' ? styles.timeControl : ''}`}>
         <input
           {...props}
+          {...browserInputHintsOff}
           ref={inputRef}
           type="text"
+          spellCheck={false}
           inputMode="numeric"
-          autoComplete="off"
           placeholder={type === 'date' ? '--.--.----' : '--:--'}
           maxLength={type === 'date' ? 10 : 5}
           className={props.className}

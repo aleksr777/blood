@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import ui from '../../styles/ui';
+import { FormInput } from '../form-input/form-input';
 
 type Props = {
   name: string;
@@ -13,7 +14,7 @@ type Props = {
 export const RadioOption = ({ name, checked, disabled, className, children, onChange }: Props) => {
   return (
     <label className={className ?? ui.choiceLabel}>
-      <input
+      <FormInput
         type="radio"
         name={name}
         checked={checked}

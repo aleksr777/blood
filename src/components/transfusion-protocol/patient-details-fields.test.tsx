@@ -54,3 +54,11 @@ it('preserves the identity in an archived document while allowing the diagnosis 
   fireEvent.change(group.getByLabelText('Диагноз'), { target: { value: 'Анемия' } });
   expect(onChange).toHaveBeenCalledWith({ diagnosis: 'Анемия' });
 });
+
+it('does not offer today as a birth date in the shared recipient form', () => {
+  render(<PatientDetailsFields values={{}} onChange={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Выбрать дату' }));
+  const calendar = within(screen.getByRole('dialog', { name: 'Выбор даты' }));
+  expect(calendar.queryByRole('button', { name: /^Сегодня/ })).toBeNull();
+  expect(calendar.getByRole('button', { name: 'Следующий месяц' })).toBeTruthy();
+});

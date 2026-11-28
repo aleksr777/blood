@@ -54,11 +54,11 @@ it('clears excessive counts at zero pregnancies and re-enables fields for a posi
   expect(onChange).not.toHaveBeenCalled();
   expect(countRadio('Количество родов', 'Не известно').checked).toBe(true);
   expect(countRadio('Количество беременностей', 'Не было').checked).toBe(true);
-  chooseCount('Количество беременностей', 'Количество:');
+  chooseCount('Количество беременностей', 'Было:');
   fireEvent.change(pregnancy, { target: { value: '1' } });
   for (const control of controls().slice(0, 2)) expect(control.matches(':disabled')).toBe(false);
   expect(screen.getByRole('button', { name: newbornLabel }).matches(':disabled')).toBe(true);
-  chooseCount('Количество родов', 'Количество:');
+  chooseCount('Количество родов', 'Было:');
   fireEvent.change(births(), { target: { value: '1' } });
   expect(births().value).toBe('1');
   fireEvent.click(screen.getByRole('button', { name: newbornLabel }));

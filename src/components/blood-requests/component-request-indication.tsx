@@ -11,11 +11,14 @@ export const ComponentRequestIndication = ({ code, kind = 'transfusion' }: Props
 
   const indications =
     kind === 'individualSelection' ? INDIVIDUAL_SELECTION_INDICATIONS : TRANSFUSION_INDICATIONS;
-  const description = indications.find((item) => item.code === code)?.label;
+  const standardDescription = indications.find((item) => item.code === code)?.label;
+  const custom =
+    kind === 'transfusion' && !standardDescription ? /^(.+?)\s+—\s+(.+)$/.exec(code) : null;
+  const description = standardDescription ?? custom?.[2];
 
   return (
     <>
-      <div>{code}</div>
+      <div>{custom?.[1] ?? code}</div>
       {description && <span className={styles.indicationDescription}>{description}</span>}
     </>
   );

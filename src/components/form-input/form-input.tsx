@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { TemporalInput } from './temporal-input';
+import { browserInputHintsOff } from './browser-input-hints';
 
 export const TEXT_INPUT_MAX_LENGTH = 255;
 export const TEXTAREA_MAX_LENGTH = 2000;
@@ -27,8 +28,10 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
     return (
       <input
         {...props}
+        {...browserInputHintsOff}
         ref={ref}
         type={type}
+        spellCheck={props.spellCheck ?? (type === 'text' || type === 'search')}
         maxLength={maxLength ?? (textTypes.has(type) ? TEXT_INPUT_MAX_LENGTH : undefined)}
       />
     );
@@ -42,14 +45,15 @@ export const FormCheckbox = forwardRef<
 >((props, ref) => <FormInput {...props} ref={ref} type="checkbox" />);
 FormCheckbox.displayName = 'FormCheckbox';
 
-export const FormSelect = forwardRef<HTMLSelectElement, ComponentPropsWithoutRef<'select'>>(
-  (props, ref) => <select {...props} ref={ref} />,
-);
-FormSelect.displayName = 'FormSelect';
-
 export const FormTextarea = forwardRef<HTMLTextAreaElement, ComponentPropsWithoutRef<'textarea'>>(
   ({ maxLength = TEXTAREA_MAX_LENGTH, ...props }, ref) => (
-    <textarea {...props} ref={ref} maxLength={maxLength} />
+    <textarea
+      {...props}
+      {...browserInputHintsOff}
+      ref={ref}
+      spellCheck={props.spellCheck ?? true}
+      maxLength={maxLength}
+    />
   ),
 );
 FormTextarea.displayName = 'FormTextarea';

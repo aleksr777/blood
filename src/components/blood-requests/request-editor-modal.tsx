@@ -1,9 +1,10 @@
-import { FormInput, FormSelect, FormTextarea } from '../form-input/form-input';
+import { FormInput, FormTextarea } from '../form-input/form-input';
 import { DateTimeInputs } from '../form-input/date-time-inputs';
 import { useEffect, useState } from 'react';
 import Modal from '../modal/modal';
 import { DepartmentField } from '../transfusion-protocol/department-field';
 import { SavedOptionsField } from '../transfusion-protocol/saved-options-field';
+import { CustomSelectField } from '../transfusion-protocol/custom-select-field';
 import styles from './request-editor-modal.module.css';
 
 export type RequestEditorField = {
@@ -72,17 +73,13 @@ export const RequestEditorModal = ({ title, fields, values, onChange, onClose }:
                   onChange={(event) => changeValue(field.name, event.target.value)}
                 />
               ) : field.type === 'select' ? (
-                <FormSelect
+                <CustomSelectField
+                  name={field.name}
+                  label={field.label}
+                  options={field.options ?? []}
                   value={draft[field.name] ?? ''}
-                  onChange={(event) => changeValue(field.name, event.target.value)}
-                >
-                  <option value="">Не выбрано</option>
-                  {field.options?.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </FormSelect>
+                  onChange={(next) => changeValue(field.name, next)}
+                />
               ) : field.type === 'date' ? (
                 <FormInput
                   type={field.type}

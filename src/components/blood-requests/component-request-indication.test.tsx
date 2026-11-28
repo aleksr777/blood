@@ -40,6 +40,20 @@ it.each(['', '999'])('не показывает расшифровку для н
   expect(indicationCell()?.children.length).toBe(code ? 1 : 0);
 });
 
+it('shows a custom code and description on separate lines in the request', () => {
+  render(
+    <ComponentRequestForm
+      values={{ ...request, transfusionIndicationCode: 'X-1 — Пользовательское показание' }}
+      examination={{}}
+      readOnly
+      onEdit={() => {}}
+    />,
+  );
+  const cell = indicationCell();
+  expect(cell?.firstElementChild?.textContent).toBe('X-1');
+  expect(cell?.children[1]?.textContent).toBe('Пользовательское показание');
+});
+
 const selectionCell = () =>
   screen.getByRole('table', { name: 'Графы 1–12 заявки' }).querySelector('tbody td:nth-child(10)');
 

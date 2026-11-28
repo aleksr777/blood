@@ -36,9 +36,9 @@ import { formatRecipientAge } from '../transfusion-protocol/recipient-demographi
 import { RecipientDatabaseModal } from '../transfusion-protocol/recipient-database-modal';
 import { formatDate, type ProtocolValues } from '../transfusion-protocol/protocol-types';
 import { RegistrationPatientDetailsModal } from './registration-patient-details-modal';
-import { parseRegistrationTransfusionRows } from './registration-transfusion-table';
+import { registrationRecipientAge } from './registration-recipient-age';
+import * as registrationTable from './registration-transfusion-table';
 import { RegistrationTransfusionsModal } from './registration-transfusions-modal';
-const ROW_COUNT = 14;
 export const TransfusionRegistration = () => {
   const documentState = useDocumentState<ProtocolValues>(() => ({}), clearRegistrationTable);
   const {
@@ -51,6 +51,7 @@ export const TransfusionRegistration = () => {
   const [recordId, setRecordId] = useState<number | null>(null);
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [registryOpen, setRegistryOpen] = useState(false);
+  const [returnToPatientDetails, setReturnToPatientDetails] = useState(false);
   const savedList = useSavedDocumentList({
     kind: 'registration',
     record: documentState.record,
@@ -67,11 +68,8 @@ export const TransfusionRegistration = () => {
   const recipientBirthDate = formatDate(values.recipientBirthDate);
   const savedAt = documentState.record?.createdAt ?? documentState.record?.updatedAt;
   const savedDate = savedAt ? new Date(savedAt).toISOString().slice(0, 10) : undefined;
-  const recipientAge = documentState.active
-    ? (values.recipientAge ??
-      (savedDate ? formatRecipientAge(values.recipientBirthDate, savedDate) : ''))
-    : formatRecipientAge(values.recipientBirthDate);
-  const registrationRows = parseRegistrationTransfusionRows(values);
+  const recipientAge = registrationRecipientAge(values, Boolean(documentState.active), savedDate);
+  const registrationRows = registrationTable.parseRegistrationTransfusionRows(values);
   const hasContent = hasDocumentContent('registration', values);
   usePendingSavedDocument('registration', (record, mode) => {
     void openRegistrationRecord(record, mode);
@@ -197,6 +195,7 @@ export const TransfusionRegistration = () => {
   ) => {
     documentState.open(record, record.values, mode);
     setPatientDetailsOpen(false);
+    setReturnToPatientDetails(false);
     setTableEditorOpen(false);
     setRegistryRecipientId(null);
     setRegistryOpen(false);
@@ -312,6 +311,7 @@ export const TransfusionRegistration = () => {
   };
 
   const openRecipientsFromPatientDetails = () => {
+    setReturnToPatientDetails(true);
     setPatientDetailsOpen(false);
     openRecipients();
   };
@@ -535,7 +535,7 @@ export const TransfusionRegistration = () => {
                 </tr>
               </thead>
               <tbody>
-                {Array.from({ length: ROW_COUNT }, (_, index) => {
+                {Array.from({ length: registrationTable.REGISTRATION_ROW_COUNT }, (_, index) => {
                   const row = registrationRows[index];
 
                   return (
@@ -597,6 +597,8 @@ export const TransfusionRegistration = () => {
           onClose={() => {
             setRegistryRecipientId(null);
             setRegistryOpen(false);
+            if (returnToPatientDetails && !documentState.readOnly) setPatientDetailsOpen(true);
+            setReturnToPatientDetails(false);
           }}
         />
       )}

@@ -5,13 +5,14 @@ import { useSavedDocumentList } from '../saved-document/saved-document-list';
 import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { readCurrentRecipient } from '../../storage/repositories/current-recipient';
 import { FirstPage } from './first-page';
-import { PROTOCOL_CHUNK_ORDER, type ProtocolChunkId } from './protocol-pagination';
+import { PROTOCOL_CHUNK_ORDER, samePages, type ProtocolChunkId } from './protocol-pagination';
 import { ProtocolEditorModal } from './protocol-editor-modal';
 import { isDonorComponentBlock } from './editor-config';
 import { ProtocolToolbar } from './protocol-toolbar';
 import { RecipientDatabaseModal } from './recipient-database-modal';
 import { ContinuationPage } from './second-page';
 import { useProtocolWorkspace } from './use-protocol-workspace';
+import type { ProtocolBlockId } from './protocol-types';
 
 const INITIAL_PAGES: ProtocolChunkId[][] = [
   PROTOCOL_CHUNK_ORDER.slice(0, 9),
@@ -19,14 +20,6 @@ const INITIAL_PAGES: ProtocolChunkId[][] = [
 ];
 
 const PAGE_FIT_TOLERANCE_PX = 2;
-
-const samePages = (left: ProtocolChunkId[][], right: ProtocolChunkId[][]) =>
-  left.length === right.length &&
-  left.every(
-    (page, pageIndex) =>
-      page.length === right[pageIndex]?.length &&
-      page.every((chunkId, chunkIndex) => chunkId === right[pageIndex][chunkIndex]),
-  );
 
 export const TransfusionProtocol = () => {
   const workspace = useProtocolWorkspace();
@@ -42,6 +35,7 @@ export const TransfusionProtocol = () => {
   const sheetsRef = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<ProtocolChunkId[][]>(INITIAL_PAGES);
   const [registryRecipientId, setRegistryRecipientId] = useState<number | null>(null);
+  const [returnBlock, setReturnBlock] = useState<ProtocolBlockId | null>(null);
   const savedList = useSavedDocumentList({
     kind: 'protocol',
     record: workspace.document.record,
@@ -276,6 +270,7 @@ export const TransfusionProtocol = () => {
           previousTransfusionSuggestion={workspace.previousTransfusionSuggestion}
           persistReusableOptions={workspace.recordId === null}
           onOpenRecipients={() => {
+            setReturnBlock(workspace.activeBlock);
             const currentRecipient = readCurrentRecipient();
             const formRecipientId = Number(workspace.values.recipientId);
             setRegistryRecipientId(
@@ -306,8 +301,13 @@ export const TransfusionProtocol = () => {
           onClose={() => {
             setRegistryRecipientId(null);
             workspace.setRegistryOpen(false);
+            if (returnBlock && !workspace.document.readOnly) workspace.setActiveBlock(returnBlock);
+            setReturnBlock(null);
           }}
-          onOpenRecord={(record, _recipient, mode) => void workspace.openRecord(record, mode)}
+          onOpenRecord={(record, _recipient, mode) => {
+            setReturnBlock(null);
+            void workspace.openRecord(record, mode);
+          }}
           onUseRecipient={workspace.selectRecipient}
           onRecipientDeleted={workspace.handleRecipientDeleted}
           onRecipientDisconnected={workspace.handleRecipientDisconnected}

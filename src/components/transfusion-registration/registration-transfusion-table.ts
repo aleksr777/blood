@@ -8,6 +8,7 @@ import { formatDate } from '../transfusion-protocol/protocol-types';
 import type { ProtocolValues } from '../transfusion-protocol/protocol-types';
 
 export const REGISTRATION_TRANSFUSION_ROWS_FIELD = 'registrationTransfusionRows';
+export const REGISTRATION_ROW_COUNT = 14;
 
 export type RegistrationTransfusionRow = {
   protocolId: number;

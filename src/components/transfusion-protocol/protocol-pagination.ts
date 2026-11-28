@@ -49,3 +49,11 @@ export const getChunkBlockId = (chunkId: ProtocolChunkId): ProtocolBlockId =>
   chunkId.slice(0, chunkId.indexOf(':')) as ProtocolBlockId;
 
 export const getChunkPart = (chunkId: ProtocolChunkId) => chunkId.slice(chunkId.indexOf(':') + 1);
+
+export const samePages = (left: ProtocolChunkId[][], right: ProtocolChunkId[][]) =>
+  left.length === right.length &&
+  left.every(
+    (page, pageIndex) =>
+      page.length === right[pageIndex]?.length &&
+      page.every((chunkId, chunkIndex) => chunkId === right[pageIndex][chunkIndex]),
+  );

@@ -243,6 +243,7 @@ export const IndividualSelectionDirection = () => {
     if (next === null || !documentState.isReadOnly()) setEditorState(next);
   };
   const [registryOpen, setRegistryOpen] = useState(false);
+  const [returnToRecipientEditor, setReturnToRecipientEditor] = useState(false);
   const savedList = useSavedDocumentList({
     kind: 'individual-selection-direction',
     record: documentState.record,
@@ -525,6 +526,7 @@ export const IndividualSelectionDirection = () => {
     ++profileEditVersionRef.current;
     documentState.open(record, draftFromRecord(record.values), mode);
     setEditor(null);
+    setReturnToRecipientEditor(false);
     setRegistryOpen(false);
     setStatus('');
   };
@@ -975,6 +977,7 @@ export const IndividualSelectionDirection = () => {
           values={examinationValues}
           onRecipientChange={updateExamination}
           onOpenRecipients={() => {
+            setReturnToRecipientEditor(true);
             setEditor(null);
             setRegistryOpen(true);
           }}
@@ -1044,7 +1047,11 @@ export const IndividualSelectionDirection = () => {
           }}
           onRecipientDeleted={handleRecipientDeleted}
           onRecipientDisconnected={handleRecipientDisconnected}
-          onClose={() => setRegistryOpen(false)}
+          onClose={() => {
+            setRegistryOpen(false);
+            if (returnToRecipientEditor && !documentState.readOnly) setEditor('recipient');
+            setReturnToRecipientEditor(false);
+          }}
         />
       )}
     </SavedDocumentPage>

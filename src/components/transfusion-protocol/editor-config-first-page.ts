@@ -12,7 +12,7 @@ export const firstPageBlockConfigs: ProtocolBlockConfig[] = [
     size: 'large',
     fields: [
       { name: 'recipientName', label: 'Фамилия, имя, отчество реципиента', wide: true },
-      { name: 'recipientBirthDate', label: 'Дата рождения', type: 'date' },
+      { name: 'recipientBirthDate', label: 'Дата рождения', type: 'date', showToday: false },
       { name: 'recipientSex', label: 'Пол', type: 'select', options: ['Мужской', 'Женский'] },
       { name: 'recipientAge', label: 'Возраст', readOnly: true },
       { name: 'requestDateTime', label: 'Дата и время подачи заявки', type: 'datetime-local' },

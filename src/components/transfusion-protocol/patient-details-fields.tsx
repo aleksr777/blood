@@ -63,6 +63,7 @@ export const PatientDetailsFields = ({
           <FormInput
             name="recipientBirthDate"
             type="date"
+            showToday={false}
             value={values.recipientBirthDate ?? ''}
             readOnly={savedDocument}
             onValueChange={(next) => change('recipientBirthDate', next)}

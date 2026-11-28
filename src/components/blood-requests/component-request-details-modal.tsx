@@ -28,9 +28,6 @@ export const ComponentRequestDetailsModal = ({
   // Keep older saved requests readable even when a code is no longer selectable.
   const selectedCode = values.componentCode;
   const indications = indicationOptionsForComponent(values.componentCode, group);
-  const selectedIndication = TRANSFUSION_INDICATIONS.find(
-    ({ code }) => code === values.transfusionIndicationCode,
-  );
 
   const selectComponent = ({ code, name }: { code: string; name: string }) => {
     const options = indicationOptionsForComponent(code, group);
@@ -38,6 +35,7 @@ export const ComponentRequestDetailsModal = ({
       componentCode: code,
       requiredComponent: name,
       ...(values.transfusionIndicationCode &&
+      TRANSFUSION_INDICATIONS.some((item) => item.code === values.transfusionIndicationCode) &&
       !options.some((item) => item.code === values.transfusionIndicationCode)
         ? { transfusionIndicationCode: '' }
         : {}),
@@ -76,9 +74,9 @@ export const ComponentRequestDetailsModal = ({
           data-component-dependent
         >
           <ComponentRequestQuantityFields
+            group={group}
             values={values}
             indications={indications}
-            selectedIndication={selectedIndication}
             onChange={onChange}
           />
           <ComponentRequestIndividualSelectionFields values={values} onChange={onChange} />

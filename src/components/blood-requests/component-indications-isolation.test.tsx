@@ -30,11 +30,12 @@ it('keeps indications and hemacon data within their own page after navigation', 
   await navigate('Заявка в трансфузиологический кабинет', 'component-request');
   openRequest();
   const request = within(screen.getByRole('dialog'));
-  const indication = request.getByRole('button', {
-    name: 'Код показания к трансфузии (графа 8)',
-  });
-  fireEvent.click(indication);
-  const firstOption = request.getByRole('option', { name: /^1\.1 —/ });
+  fireEvent.click(
+    request.getByRole('button', {
+      name: 'Показать сохранённые варианты: Код показания к трансфузии (графа 8)',
+    }),
+  );
+  const firstOption = request.getByRole('button', { name: /^1\.1 —/ });
   const code = '1.1';
   fireEvent.click(firstOption);
   closeEditor();
@@ -90,9 +91,11 @@ it('keeps indications and hemacon data within their own page after navigation', 
   await navigate('Заявка в трансфузиологический кабинет', 'component-request');
   openRequest();
   expect(
-    within(screen.getByRole('dialog')).getByRole('button', {
-      name: 'Код показания к трансфузии (графа 8)',
-    }).textContent,
+    (
+      within(screen.getByRole('dialog')).getByRole('textbox', {
+        name: 'Код показания к трансфузии (графа 8)',
+      }) as HTMLInputElement
+    ).value,
   ).toContain(`${code} —`);
   closeEditor();
   await navigate('Протокол трансфузии', 'protocol');

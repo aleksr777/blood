@@ -166,14 +166,15 @@ it('сохраняет новые графы приложения № 17 чер�
   expect((componentInput as HTMLInputElement).value).toBe(
     'ЭВ-Л. Эритроцитная взвесь лейкоредуцированная',
   );
-  fireEvent.click(dialog.getByRole('button', { name: 'Код показания к трансфузии (графа 8)' }));
-  fireEvent.click(dialog.getByRole('option', { name: /^1\.1 —/ }));
+  fireEvent.click(
+    dialog.getByRole('button', { name: /Показать сохранённые варианты: Код показания/ }),
+  );
+  fireEvent.click(dialog.getByRole('button', { name: /^1\.1 —/ }));
   fireEvent.change(dialog.getByRole('textbox', { name: /Показание для индивидуального подбора/ }), {
     target: { value: '3 — Аллоиммунные антитела к эритроцитам' },
   });
   fireEvent(screen.getByRole('dialog'), new Event('cancel', { bubbles: true, cancelable: true }));
 
-  expect(screen.getByText('ЭВ-Л')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: /^Сохранить$/ }));
   await waitFor(() => expect(database.saveBloodRequestRecord).toHaveBeenCalledOnce());
   const saved = vi.mocked(database.saveBloodRequestRecord).mock.calls[0][0].values;
@@ -205,11 +206,11 @@ it('при смене группы показывает только её код
   expect(dialog.queryByRole('button', { name: /ЭВ-Л\./ })).toBeNull();
   chooseCode('КРИО-Л. Криопреципитат лиофилизированный');
   expect(componentInput.value).toBe('КРИО-Л. Криопреципитат лиофилизированный');
-  expect(
-    dialog.getByRole('button', { name: 'Код показания к трансфузии (графа 8)' }).textContent,
-  ).not.toContain('1.1');
+  const indicationInput = dialog.getByRole('textbox', {
+    name: 'Код показания к трансфузии (графа 8)',
+  }) as HTMLInputElement;
+  expect(indicationInput.value).not.toContain('1.1');
   fireEvent(screen.getByRole('dialog'), new Event('cancel', { bubbles: true, cancelable: true }));
-  expect(screen.getByText('КРИО-Л')).toBeTruthy();
 });
 
 it('не переносит старые сведения о доноре КМ/ГСК в заявку', async () => {

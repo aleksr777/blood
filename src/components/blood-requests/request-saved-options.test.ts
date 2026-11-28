@@ -41,6 +41,34 @@ it('does not duplicate immutable official coded choices in editable history', as
   expect(rememberSavedOption).not.toHaveBeenCalled();
 });
 
+it('saves a custom transfusion indication in the component group on document save', async () => {
+  await persistRequestOptions(
+    {
+      transfusionIndicationCode: 'X-1 — Своё показание',
+      indicationValues: { componentGroup: 'erythrocytes' },
+    },
+    [],
+  );
+  expect(rememberSavedOption).toHaveBeenCalledWith(
+    'componentRequestTransfusionIndication:erythrocytes',
+    'X-1 — Своё показание',
+  );
+});
+
+it.each(['1.1', '1.1 — Анемия в стационаре, Hb < 80 г/л'])(
+  'does not save immutable transfusion indication %s as an editable option',
+  async (transfusionIndicationCode) => {
+    await persistRequestOptions(
+      { transfusionIndicationCode, indicationValues: { componentGroup: 'erythrocytes' } },
+      [],
+    );
+    expect(rememberSavedOption).not.toHaveBeenCalledWith(
+      'componentRequestTransfusionIndication:erythrocytes',
+      expect.any(String),
+    );
+  },
+);
+
 it('does not add a code-less draft to the coded options list', async () => {
   await persistRequestOptions(
     {

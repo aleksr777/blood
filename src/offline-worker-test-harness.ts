@@ -7,7 +7,11 @@ const hash = (value: string) => createHash('sha256').update(value).digest('hex')
 const source = readFileSync(new URL('../scripts/offline-worker.mjs', import.meta.url), 'utf8');
 
 type RequestStub = { url: string; method: string; mode: string };
-type WorkerEvent = { request?: RequestStub };
+type WorkerEvent = {
+  request?: RequestStub;
+  data?: { type: string };
+  ports?: Array<{ postMessage: (value: { ready: boolean }) => void }>;
+};
 
 type CacheStub = {
   match: (key: string | RequestStub) => Promise<Response | undefined>;

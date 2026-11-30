@@ -64,10 +64,10 @@ const getCompleteCache = async (name, files) => {
   return entries.every(Boolean) ? cache : undefined;
 };
 
-const downloadFile = async (path, expectedHash, version) => {
+const downloadFile = async (path, expectedHash, version, timeout) => {
   const url = new URL(path, APP_ROOT);
   url.searchParams.set('build', version);
-  const { response, bytes } = await fetchWithTimeout(url.href, 15000, async (result) => {
+  const { response, bytes } = await fetchWithTimeout(url.href, timeout, async (result) => {
     if (!result.ok) throw new Error(`Could not download ${path}`);
     return { response: result, bytes: await result.clone().arrayBuffer() };
   });
@@ -79,13 +79,13 @@ const downloadFile = async (path, expectedHash, version) => {
   return [new URL(path, APP_ROOT).href, response];
 };
 
-const prepareCache = async (version, files) => {
+const prepareCache = async (version, files, timeout = 15000) => {
   const name = `${CACHE_PREFIX}${version}`;
   const existing = await getCompleteCache(name, files);
   if (existing) return existing;
   // Download and verify everything before exposing a new page from this cache.
   const downloaded = await Promise.all(
-    Object.entries(files).map(([path, hash]) => downloadFile(path, hash, version)),
+    Object.entries(files).map(([path, hash]) => downloadFile(path, hash, version, timeout)),
   );
   const cache = await caches.open(name);
   try {
@@ -133,7 +133,9 @@ const loadNavigation = async (request) => {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    prepareCache(CACHE_NAME.slice(CACHE_PREFIX.length), FILE_HASHES).then(() => self.skipWaiting()),
+    prepareCache(CACHE_NAME.slice(CACHE_PREFIX.length), FILE_HASHES, 60000).then(() =>
+      self.skipWaiting(),
+    ),
   );
 });
 
@@ -150,6 +152,17 @@ self.addEventListener('activate', (event) => {
       );
       await self.clients.claim();
     }),
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'PREPARE_OFFLINE' || !event.ports?.[0]) return;
+  const port = event.ports[0];
+  event.waitUntil(
+    prepareCache(CACHE_NAME.slice(CACHE_PREFIX.length), FILE_HASHES, 60000).then(
+      () => port.postMessage({ ready: true }),
+      () => port.postMessage({ ready: false }),
+    ),
   );
 });
 

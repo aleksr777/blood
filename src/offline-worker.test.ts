@@ -64,3 +64,19 @@ it('selects the matching files when the server returns to an earlier version', a
     'old code',
   );
 });
+
+it('repairs a cleared offline cache while the service worker remains active', async () => {
+  const worker = createWorkerHarness();
+  await worker.run('install');
+  worker.storage.delete(`blood-static-${worker.initialVersion}`);
+  const replies: boolean[] = [];
+
+  await worker.run('message', {
+    data: { type: 'PREPARE_OFFLINE' },
+    ports: [{ postMessage: ({ ready }) => replies.push(ready) }],
+  });
+
+  expect(replies).toEqual([true]);
+  worker.setOnline(false);
+  expect(await (await worker.run('fetch', worker.request('./')))?.text()).toBe('old page');
+});

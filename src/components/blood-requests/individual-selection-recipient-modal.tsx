@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { RecipientRecord } from '../../storage/repositories/recipients';
 import Modal from '../modal/modal';
 import { PatientDetailsFields } from '../transfusion-protocol/patient-details-fields';
+import { hasSelectedRecipient } from '../transfusion-protocol/recipient-selection';
 import type { ProtocolValues } from '../transfusion-protocol/protocol-types';
 import styles from './individual-selection-recipient-modal.module.css';
 
@@ -27,14 +28,19 @@ export const IndividualSelectionRecipientModal = ({
   children,
 }: Props) => (
   <Modal title="Данные реципиента" onClose={onClose} className={styles.modal}>
-    {topContent && <div className={styles.topContent}>{topContent}</div>}
+    {hasSelectedRecipient(values.recipientId) && topContent && (
+      <div className={styles.topContent}>{topContent}</div>
+    )}
     <PatientDetailsFields
+      requireSelection
       savedDocument={savedDocument}
       values={values}
       onChange={(changes) => void onRecipientChange(changes)}
       onOpenRecipients={onOpenRecipients}
       onSelectRecipient={onSelectRecipient}
     />
-    {children && <div className={styles.examination}>{children}</div>}
+    {hasSelectedRecipient(values.recipientId) && children && (
+      <div className={styles.examination}>{children}</div>
+    )}
   </Modal>
 );

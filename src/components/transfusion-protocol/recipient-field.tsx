@@ -1,4 +1,3 @@
-import ui from '../../styles/ui';
 import { useState } from 'react';
 import {
   createRecipient,
@@ -7,15 +6,17 @@ import {
   type RecipientRecord,
 } from '../../storage/repositories/recipients';
 import { runRecipientOperation } from '../../storage/repositories/recipient-operation-queue';
-import { FormInput } from '../form-input/form-input';
 import { RecipientEditModal } from './recipient-edit-modal';
+import { RecipientFieldControl } from './recipient-field-control';
 import { RecipientNewModal } from './recipient-new-modal';
+import { hasSelectedRecipient } from './recipient-selection';
 import type { ProtocolValues } from './protocol-types';
 import styles from './recipient-field.module.css';
 
 type Props = {
   value: string;
   recipientId?: string;
+  hideInput?: boolean;
   onChange: (value: string) => void;
   onSelectRecipient: (recipient: RecipientRecord) => void | boolean | Promise<void | boolean>;
   onOpenRecipients: () => void;
@@ -24,6 +25,7 @@ type Props = {
 export const RecipientField = ({
   value,
   recipientId,
+  hideInput = false,
   onChange,
   onSelectRecipient,
   onOpenRecipients,
@@ -33,7 +35,7 @@ export const RecipientField = ({
   const [loadingRecipient, setLoadingRecipient] = useState(false);
   const [error, setError] = useState('');
   const selectedId = Number(recipientId);
-  const hasSelectedRecipient = Number.isInteger(selectedId) && selectedId > 0;
+  const selected = hasSelectedRecipient(recipientId);
 
   const select = async (recipient: RecipientRecord) => {
     if ((await onSelectRecipient(recipient)) === false) {
@@ -47,7 +49,7 @@ export const RecipientField = ({
   };
 
   const openSelectedRecipient = async () => {
-    if (!hasSelectedRecipient || loadingRecipient) return;
+    if (!selected || loadingRecipient) return;
     setError('');
     setLoadingRecipient(true);
     try {
@@ -69,35 +71,16 @@ export const RecipientField = ({
 
   return (
     <>
-      <div className={styles.control}>
-        <FormInput
-          name="recipientName"
-          aria-label="Фамилия, имя, отчество реципиента"
-          value={value}
-          placeholder="Фамилия, имя, отчество реципиента"
-          onChange={(event) => onChange(event.target.value)}
-        />
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.primary}
-            disabled={loadingRecipient}
-            onClick={() => {
-              if (hasSelectedRecipient) void openSelectedRecipient();
-              else setNewRecipientOpen(true);
-            }}
-          >
-            {hasSelectedRecipient ? 'Данные реципиента' : 'Новый реципиент'}
-          </button>
-          <button
-            type="button"
-            className={`${ui.secondaryButton} ${ui.toolbarButton} secondary-button`}
-            onClick={onOpenRecipients}
-          >
-            Реципиенты
-          </button>
-        </div>
-      </div>
+      <RecipientFieldControl
+        value={value}
+        hideInput={hideInput}
+        hasSelectedRecipient={selected}
+        loadingRecipient={loadingRecipient}
+        onChange={onChange}
+        onCreate={() => setNewRecipientOpen(true)}
+        onEdit={() => void openSelectedRecipient()}
+        onOpenRecipients={onOpenRecipients}
+      />
       {error && (
         <div className={styles.error} role="alert">
           {error}

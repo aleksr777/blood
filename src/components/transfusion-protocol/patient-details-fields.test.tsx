@@ -62,3 +62,37 @@ it('does not offer today as a birth date in the shared recipient form', () => {
   expect(calendar.queryByRole('button', { name: /^Сегодня/ })).toBeNull();
   expect(calendar.getByRole('button', { name: 'Следующий месяц' })).toBeTruthy();
 });
+
+it('blocks recipient fields until a recipient is selected, leaving selection actions available', () => {
+  const onChange = vi.fn();
+  const onOpenRecipients = vi.fn();
+  const selection = {
+    onChange,
+    onOpenRecipients,
+    onSelectRecipient: vi.fn(),
+    requireSelection: true,
+  };
+  const { rerender } = render(<PatientDetailsFields values={{}} {...selection} />);
+  const group = within(screen.getByRole('group', { name: 'Данные реципиента' }));
+
+  expect(group.getByRole('status').textContent).toContain('Выберите реципиента');
+  expect(group.queryByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' })).toBeNull();
+  expect(group.getByLabelText('Дата рождения').matches(':disabled')).toBe(true);
+  expect(group.getByRole('button', { name: 'Выбрать дату' }).matches(':disabled')).toBe(true);
+  expect(group.getByRole('button', { name: 'Пол' }).matches(':disabled')).toBe(true);
+  expect(group.getByLabelText('№ медицинской карты').matches(':disabled')).toBe(true);
+  expect(group.getByLabelText('Отделение').matches(':disabled')).toBe(true);
+  expect(group.getByLabelText('Диагноз').matches(':disabled')).toBe(true);
+  fireEvent.click(group.getByRole('button', { name: 'Реципиенты' }));
+  expect(onOpenRecipients).toHaveBeenCalledOnce();
+  expect(group.getByRole('button', { name: 'Новый реципиент' })).toBeTruthy();
+  expect(onChange).not.toHaveBeenCalled();
+
+  rerender(
+    <PatientDetailsFields values={{ recipientId: '7', recipientName: 'Иванов' }} {...selection} />,
+  );
+  expect(group.queryByRole('status')).toBeNull();
+  expect(group.getByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' })).toBeTruthy();
+  expect(group.getByLabelText('Дата рождения').matches(':disabled')).toBe(false);
+  expect(group.getByRole('button', { name: 'Данные реципиента' })).toBeTruthy();
+});

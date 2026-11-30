@@ -23,6 +23,7 @@ export const RegistrationPatientDetailsModal = ({
 }: Props) => (
   <Modal title="Данные реципиента" onClose={onClose} className={styles.large}>
     <PatientDetailsFields
+      requireSelection
       values={values}
       onChange={onChange}
       savedDocument={savedDocument}

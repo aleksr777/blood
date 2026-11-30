@@ -1,11 +1,11 @@
-import { FormInput, FormTextarea } from '../form-input/form-input';
-import { CustomSelectField } from './custom-select-field';
-import { DepartmentField } from './department-field';
-import { formatRecipientAge } from './recipient-demographics';
-import { RecipientField } from './recipient-field';
 import type { RecipientRecord } from '../../storage/repositories/recipients';
+import { FormInput } from '../form-input/form-input';
+import { PatientDetailsControls } from './patient-details-controls';
+import { RecipientField } from './recipient-field';
+import { hasSelectedRecipient } from './recipient-selection';
 import type { ProtocolValues } from './protocol-types';
 import styles from './patient-details-fields.module.css';
+
 type Props = {
   values: ProtocolValues;
   onChange: (values: ProtocolValues) => void;
@@ -13,6 +13,7 @@ type Props = {
   archivedAge?: string;
   ageReferenceDate?: string;
   nameLabel?: string;
+  requireSelection?: boolean;
   onOpenRecipients?: () => void;
   onSelectRecipient?: (recipient: RecipientRecord) => void | boolean | Promise<void | boolean>;
 };
@@ -24,28 +25,38 @@ export const PatientDetailsFields = ({
   archivedAge = '',
   ageReferenceDate,
   nameLabel = 'Фамилия, имя, отчество реципиента',
+  requireSelection = false,
   onOpenRecipients,
   onSelectRecipient,
 }: Props) => {
-  const change = (name: string, value: string) => onChange({ [name]: value });
-  const age = savedDocument
-    ? archivedAge || values.recipientAge
-    : formatRecipientAge(values.recipientBirthDate, ageReferenceDate);
+  const needsRecipient = requireSelection && !hasSelectedRecipient(values.recipientId);
+  const change = (name: string, value: string) => {
+    if (!needsRecipient) onChange({ [name]: value });
+  };
   const canSelectRecipient = !savedDocument && onOpenRecipients && onSelectRecipient;
+
   return (
     <fieldset className={styles.group}>
       <legend>Данные реципиента</legend>
       <div className={styles.grid}>
-        {canSelectRecipient ? (
+        {canSelectRecipient || needsRecipient ? (
           <div className={styles.name}>
             <div className={styles.fieldLabel}>{nameLabel}</div>
-            <RecipientField
-              value={values.recipientName ?? ''}
-              recipientId={values.recipientId}
-              onChange={(value) => change('recipientName', value)}
-              onOpenRecipients={onOpenRecipients}
-              onSelectRecipient={onSelectRecipient}
-            />
+            {needsRecipient && (
+              <p className={styles.selectionNotice} role="status">
+                Выберите реципиента из списка или создайте нового, чтобы заполнить его данные.
+              </p>
+            )}
+            {canSelectRecipient && (
+              <RecipientField
+                value={values.recipientName ?? ''}
+                recipientId={values.recipientId}
+                hideInput={needsRecipient}
+                onChange={(value) => change('recipientName', value)}
+                onOpenRecipients={onOpenRecipients}
+                onSelectRecipient={onSelectRecipient}
+              />
+            )}
           </div>
         ) : (
           <label className={styles.name}>
@@ -58,58 +69,14 @@ export const PatientDetailsFields = ({
             />
           </label>
         )}
-        <label>
-          <span>Дата рождения</span>
-          <FormInput
-            name="recipientBirthDate"
-            type="date"
-            showToday={false}
-            value={values.recipientBirthDate ?? ''}
-            readOnly={savedDocument}
-            onValueChange={(next) => change('recipientBirthDate', next)}
-          />
-        </label>
-        <div>
-          <div className={styles.fieldLabel}>Возраст</div>
-          <div className={styles.calculatedValue}>{age || '—'}</div>
-        </div>
-        <div className={styles.sex}>
-          <div className={styles.fieldLabel}>Пол</div>
-          <CustomSelectField
-            name="recipientSex"
-            label="Пол"
-            options={['Мужской', 'Женский']}
-            value={values.recipientSex ?? ''}
-            emptyLabel="Не указано"
-            onChange={(value) => change('recipientSex', value)}
-          />
-        </div>
-        <div className={styles.details}>
-          <label>
-            <span>№ медицинской карты</span>
-            <FormInput
-              name="medicalRecordNumber"
-              value={values.medicalRecordNumber ?? ''}
-              readOnly={savedDocument}
-              onChange={(event) => change('medicalRecordNumber', event.target.value)}
-            />
-          </label>
-          <div>
-            <div className={styles.fieldLabel}>Отделение</div>
-            <DepartmentField
-              value={values.department ?? ''}
-              onChange={(value) => change('department', value)}
-            />
-          </div>
-        </div>
-        <label className={styles.diagnosis}>
-          <span>Диагноз</span>
-          <FormTextarea
-            name="diagnosis"
-            value={values.diagnosis ?? ''}
-            onChange={(event) => change('diagnosis', event.target.value)}
-          />
-        </label>
+        <PatientDetailsControls
+          values={values}
+          onChange={change}
+          savedDocument={savedDocument}
+          archivedAge={archivedAge}
+          ageReferenceDate={ageReferenceDate}
+          disabled={needsRecipient}
+        />
       </div>
     </fieldset>
   );

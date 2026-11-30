@@ -36,9 +36,11 @@ it('places age after birth date and groups the transfusion date and times', () =
   const recipient = screen.getByRole('group', { name: 'Данные реципиента' });
   const recipientFields = recipient.querySelector('legend + div')?.children;
   expect(recipientFields?.[0].parentElement?.classList.contains(patientStyles.grid)).toBe(true);
-  expect(recipientFields?.[1].textContent).toContain('Дата рождения');
-  expect(recipientFields?.[2].textContent).toContain('Возраст');
-  expect(recipientFields?.[3].textContent).toContain('Пол');
+  const patientFields = recipientFields?.[1].children;
+  expect(recipientFields?.[1].classList.contains(patientStyles.patientFields)).toBe(true);
+  expect(patientFields?.[0].textContent).toContain('Дата рождения');
+  expect(patientFields?.[1].textContent).toContain('Возраст');
+  expect(patientFields?.[2].textContent).toContain('Пол');
   expect(within(recipient).getByLabelText('Диагноз')).toBeTruthy();
   const group = screen.getByRole('group', { name: 'Данные трансфузии' });
   const labels = ['Дата трансфузии', 'Время начала трансфузии', 'Время окончания трансфузии'];

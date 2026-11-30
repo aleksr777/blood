@@ -67,6 +67,11 @@ it('returns to registration recipient data after the recipient list closes', asy
     await screen.findByRole('button', { name: 'Данные реципиента. Нажмите для заполнения' }),
   );
   const source = screen.getByRole('dialog', { name: 'Данные реципиента' });
+  expect(within(source).getByRole('status').textContent).toContain('Выберите реципиента');
+  expect(
+    within(source).queryByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' }),
+  ).toBeNull();
+  expect(within(source).getByLabelText('Дата рождения').matches(':disabled')).toBe(true);
   fireEvent.click(within(source).getByRole('button', { name: 'Реципиенты' }));
   expect(screen.queryByRole('dialog', { name: 'Данные реципиента' })).toBeNull();
   fireEvent.click(

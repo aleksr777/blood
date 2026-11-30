@@ -3,10 +3,28 @@
   grid-column: 1 / -1;
 }
 
-.grid {
+.grid,
+.patientFields {
   display: grid;
   grid-template-columns: 13rem 13rem minmax(0, 1fr);
   gap: 0.9rem 1.1rem;
+}
+
+.patientFields {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.patientFields:disabled {
+  opacity: 0.65;
+}
+
+.selectionNotice {
+  composes: ui-notice ui-info-notice from global;
+  margin: 0 0 0.65rem;
 }
 
 .grid label {
@@ -48,6 +66,7 @@
 
 @media (max-width: 680px) {
   .grid,
+  .patientFields,
   .details {
     grid-template-columns: 1fr;
   }

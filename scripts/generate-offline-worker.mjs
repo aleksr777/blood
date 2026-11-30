@@ -11,20 +11,26 @@ const listFiles = (directory, prefix = '') =>
     return entry.isDirectory() ? listFiles(join(directory, entry.name), `${path}/`) : [path];
   });
 
-const files = listFiles(dist).filter((file) => file !== 'sw.js').sort();
+const files = listFiles(dist)
+  .filter((file) => file !== 'sw.js' && file !== 'version.json')
+  .sort();
 const digest = createHash('sha256');
+const hashes = {};
 for (const file of files) {
+  const content = readFileSync(join(dist, file));
   digest.update(file);
-  digest.update(readFileSync(join(dist, file)));
+  digest.update(content);
+  hashes[file === 'index.html' ? './' : file] = createHash('sha256').update(content).digest('hex');
 }
 
-const cacheName = `blood-static-${digest.digest('hex').slice(0, 16)}`;
-const paths = ['./', ...files.filter((file) => file !== 'index.html')];
+const version = digest.digest('hex').slice(0, 16);
+const cacheName = `blood-static-${version}`;
+writeFileSync(join(dist, 'version.json'), JSON.stringify({ version, files: hashes }));
 const worker = readFileSync(join(root, 'scripts/offline-worker.mjs'), 'utf8');
 writeFileSync(
   join(dist, 'sw.js'),
   `const CACHE_NAME = ${JSON.stringify(cacheName)};\n` +
-    `const PRECACHE = ${JSON.stringify(paths)};\n` +
+    `const FILE_HASHES = ${JSON.stringify(hashes)};\n` +
     worker,
 );
-console.log(`Prepared ${paths.length} files for offline use (${cacheName}).`);
+console.log(`Prepared ${files.length} files for offline use (${cacheName}).`);

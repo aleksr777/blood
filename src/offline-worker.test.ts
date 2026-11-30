@@ -1,105 +1,66 @@
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { expect, it } from 'vitest';
+import { createWorkerHarness } from './offline-worker-test-harness';
 
-it('loads current assets from the network and falls back to a complete offline version', async () => {
-  const listeners = new Map<string, (event: unknown) => void>();
-  const stored = new Map<string, Map<string, string>>();
-  const root = 'https://example.test/blood/';
-  const cacheName = 'blood-static-current';
-  let online = true;
-  let responseOk = true;
-  const requests: string[] = [];
-  stored.set('blood-static-old', new Map());
-  const cacheStorage = {
-    open: async (name: string) => {
-      let entries = stored.get(name);
-      if (!entries) {
-        entries = new Map();
-        stored.set(name, entries);
-      }
-      const cache = entries;
-      return {
-        addAll: async (urls: string[]) => {
-          urls.forEach((url) => cache.set(url, url));
-        },
-        match: async (request: { url: string } | string) => {
-          const url = typeof request === 'string' ? request : request.url;
-          return cache.get(url.split('?')[0]);
-        },
-      };
-    },
-    keys: async () => [...stored.keys()],
-    delete: async (name: string) => stored.delete(name),
-  };
-  let claimed = false;
-  const source = readFileSync(new URL('../scripts/offline-worker.mjs', import.meta.url), 'utf8');
-  runInNewContext(
-    `const CACHE_NAME = '${cacheName}'; const PRECACHE = ['./', 'assets/app.js', 'assets/sqlite.wasm'];\n${source}`,
-    {
-      URL,
-      caches: cacheStorage,
-      fetch: async (request: { url: string }, options: { cache: string }) => {
-        requests.push(`${request.url} (${options.cache})`);
-        if (!online) throw new Error('Network is disconnected');
-        return { ok: responseOk, url: request.url };
-      },
-      self: {
-        registration: { scope: root },
-        location: { origin: 'https://example.test' },
-        clients: {
-          claim: async () => {
-            claimed = true;
-          },
-        },
-        addEventListener: (name: string, listener: (event: unknown) => void) => {
-          listeners.set(name, listener);
-        },
-      },
-    },
+it('checks the server on every opening and uses cached files when the version is current', async () => {
+  const worker = createWorkerHarness();
+  await worker.run('install');
+  await worker.run('activate');
+  const before = worker.requests.length;
+
+  expect(await (await worker.run('fetch', worker.request('./')))?.text()).toBe('old page');
+  expect(worker.requests.slice(before)).toHaveLength(1);
+  expect(worker.requests.at(-1)).toContain('/blood/version.json?check=');
+  expect(await (await worker.run('fetch', worker.request('assets/app.js', 'cors')))?.text()).toBe(
+    'old code',
   );
+  expect(worker.requests.slice(before)).toHaveLength(1);
+  expect(worker.updates).toBe(0);
 
-  const run = async (name: string, event: Record<string, unknown> = {}) => {
-    let response: Promise<unknown> | undefined;
-    listeners.get(name)?.({
-      ...event,
-      waitUntil: (promise: Promise<unknown>) => {
-        response = promise;
-      },
-      respondWith: (promise: Promise<unknown>) => {
-        response = promise;
-      },
-    });
-    return response;
-  };
+  worker.setOnline(false);
+  expect(await (await worker.run('fetch', worker.request('./')))?.text()).toBe('old page');
+  expect(await (await worker.run('fetch', worker.request('assets/app.js', 'cors')))?.text()).toBe(
+    'old code',
+  );
+});
 
-  await run('install');
-  await run('activate');
-  expect(claimed).toBe(true);
-  expect(stored.has('blood-static-old')).toBe(false);
-  expect(stored.get(cacheName)?.size).toBe(3);
-  await expect(
-    run('fetch', { request: { method: 'GET', mode: 'navigate', url: root } }),
-  ).resolves.toEqual({ ok: true, url: root });
-  await expect(
-    run('fetch', { request: { method: 'GET', mode: 'cors', url: `${root}assets/sqlite.wasm` } }),
-  ).resolves.toEqual({ ok: true, url: `${root}assets/sqlite.wasm` });
-  expect(requests).toEqual([`${root} (no-store)`, `${root}assets/sqlite.wasm (no-store)`]);
-  expect(stored.get(cacheName)?.size).toBe(3);
+it('downloads a complete new version before showing it and keeps it available offline', async () => {
+  const worker = createWorkerHarness();
+  await worker.run('install');
+  const next = worker.publish({ './': 'new page', 'assets/app.js': 'new code' });
 
-  responseOk = false;
-  await expect(
-    run('fetch', { request: { method: 'GET', mode: 'navigate', url: root } }),
-  ).resolves.toBe(root);
+  expect(await (await worker.run('fetch', worker.request('./')))?.text()).toBe('new page');
+  expect(worker.updates).toBe(1);
+  expect(worker.storage.has(`blood-static-${next.version}`)).toBe(true);
+  worker.setOnline(false);
+  expect(await (await worker.run('fetch', worker.request('./')))?.text()).toBe('new page');
+  expect(await (await worker.run('fetch', worker.request('assets/app.js', 'cors')))?.text()).toBe(
+    'new code',
+  );
+});
 
-  online = false;
-  await expect(
-    run('fetch', { request: { method: 'GET', mode: 'navigate', url: `${root}archive` } }),
-  ).resolves.toBe(root);
-  await expect(
-    run('fetch', { request: { method: 'GET', mode: 'cors', url: `${root}assets/sqlite.wasm` } }),
-  ).resolves.toBe(`${root}assets/sqlite.wasm`);
-  await expect(
-    run('fetch', { request: { method: 'GET', mode: 'cors', url: `${root}assets/missing.js` } }),
-  ).rejects.toThrow('Network is disconnected');
+it('keeps the complete old version if an update is incomplete or has unexpected content', async () => {
+  const worker = createWorkerHarness();
+  await worker.run('install');
+  const next = worker.publish({ './': 'new page', 'assets/app.js': 'new code' });
+  worker.overrides.set('assets/app.js', 'wrong code');
+
+  expect(await (await worker.run('fetch', worker.request('./')))?.text()).toBe('old page');
+  expect(worker.storage.has(`blood-static-${next.version}`)).toBe(false);
+  expect(worker.updates).toBe(0);
+  worker.overrides.clear();
+  expect(await (await worker.run('fetch', worker.request('./')))?.text()).toBe('new page');
+  expect(worker.updates).toBe(1);
+});
+
+it('selects the matching files when the server returns to an earlier version', async () => {
+  const worker = createWorkerHarness();
+  await worker.run('install');
+  worker.publish({ './': 'new page', 'assets/app.js': 'new code' });
+  expect(await (await worker.run('fetch', worker.request('./')))?.text()).toBe('new page');
+
+  worker.publish({ './': 'old page', 'assets/app.js': 'old code' });
+  expect(await (await worker.run('fetch', worker.request('./')))?.text()).toBe('old page');
+  expect(await (await worker.run('fetch', worker.request('assets/app.js', 'cors')))?.text()).toBe(
+    'old code',
+  );
 });

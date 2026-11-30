@@ -160,8 +160,8 @@
 }
 
 /* Each editing region includes the heading, number and value rows. */
-.dataTable:has(.recipientCell:not(.readOnly):focus-visible) .recipientCell,
-.dataTable:has(.componentCell:not(.readOnly):focus-visible) .componentCell {
+.dataTable[data-request-focus-group='recipient'] .recipientCell:not(.readOnly),
+.dataTable[data-request-focus-group='component'] .componentCell:not(.readOnly) {
   background: var(--ui-accent-soft);
 }
 
@@ -203,8 +203,8 @@
     background: var(--ui-accent-soft);
   }
 
-  .dataTable:has(.recipientCell:not(.readOnly):hover) .recipientCell,
-  .dataTable:has(.componentCell:not(.readOnly):hover) .componentCell {
+  .dataTable[data-request-hover-group='recipient'] .recipientCell:not(.readOnly),
+  .dataTable[data-request-hover-group='component'] .componentCell:not(.readOnly) {
     background: var(--ui-accent-soft);
   }
 

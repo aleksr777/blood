@@ -7,7 +7,6 @@ import './index.css';
 import App from './app.tsx';
 import { AppStartupGate } from './components/app-startup/app-startup-gate';
 import { WorkspaceSessionGate } from './components/workspace-session/workspace-session-gate';
-import { OfflineStatus } from './components/offline-status/offline-status';
 import { resolveTextSelectionMode } from './domain/text-selection';
 
 document.documentElement.dataset.textSelection = resolveTextSelectionMode(
@@ -23,7 +22,6 @@ const rootElement = document.getElementById('root');
 
 createRoot(rootElement!).render(
   <StrictMode>
-    <OfflineStatus />
     <AppStartupGate>
       <WorkspaceSessionGate>
         <App />
@@ -31,3 +29,14 @@ createRoot(rootElement!).render(
     </AppStartupGate>
   </StrictMode>,
 );
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker
+      .register(`${import.meta.env.BASE_URL}sw.js`, {
+        scope: import.meta.env.BASE_URL,
+        updateViaCache: 'none',
+      })
+      .catch((error: unknown) => console.warn('Не удалось включить работу без сети.', error));
+  });
+}

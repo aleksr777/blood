@@ -1,14 +1,7 @@
-import {
-  forwardRef,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ComponentPropsWithoutRef,
-} from 'react';
-import { DatePicker } from './date-picker';
-import { TimePicker } from './time-picker';
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { browserInputHintsOff } from './browser-input-hints';
+import { handleSeparatorKey, nextCaretPosition } from './temporal-input-edit';
+import { TemporalInputAccessories, type TemporalInputProps } from './temporal-input-controls';
 import {
   formatDateInput,
   formatTemporalDraft,
@@ -17,13 +10,7 @@ import {
 } from './temporal-value';
 import styles from './temporal-input.module.css';
 
-type Props = Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'onChange'> & {
-  type: 'date' | 'time';
-  onValueChange?: (value: string) => void;
-  showToday?: boolean;
-};
-
-export const TemporalInput = forwardRef<HTMLInputElement, Props>(
+export const TemporalInput = forwardRef<HTMLInputElement, TemporalInputProps>(
   (
     {
       type,
@@ -68,14 +55,7 @@ export const TemporalInput = forwardRef<HTMLInputElement, Props>(
 
     const edit = (raw: string, caret: number) => {
       const next = formatTemporalDraft(type, raw);
-      const precedingDigits = raw.slice(0, caret).replace(/\D/g, '').length;
-      const digitPositions = [...next.matchAll(/\d/g)];
-      pendingCaret.current =
-        caret === raw.length
-          ? next.length
-          : precedingDigits === 0
-            ? 0
-            : (digitPositions[precedingDigits - 1]?.index ?? next.length - 1) + 1;
+      pendingCaret.current = nextCaretPosition(raw, caret, next);
       setDraft(next);
       const parsed = type === 'date' ? parseDateInput(next) : parseTimeInput(next);
       if (parsed !== null) publish(parsed);
@@ -109,29 +89,7 @@ export const TemporalInput = forwardRef<HTMLInputElement, Props>(
             edit(event.target.value, event.target.selectionStart ?? event.target.value.length);
           }}
           onKeyDown={(event) => {
-            const input = event.currentTarget;
-            const caret = input.selectionStart;
-            const separator = type === 'date' ? '.' : ':';
-            if (
-              event.key === 'Backspace' &&
-              caret !== null &&
-              caret === input.selectionEnd &&
-              caret >= 2 &&
-              input.value[caret - 1] === separator
-            ) {
-              event.preventDefault();
-              edit(`${input.value.slice(0, caret - 2)}${input.value.slice(caret)}`, caret - 2);
-            }
-            if (
-              event.key === 'Delete' &&
-              caret !== null &&
-              caret === input.selectionEnd &&
-              input.value[caret] === separator &&
-              caret + 1 < input.value.length
-            ) {
-              event.preventDefault();
-              edit(`${input.value.slice(0, caret)}${input.value.slice(caret + 2)}`, caret);
-            }
+            handleSeparatorKey(event, type, edit);
             if (event.key === 'Escape') {
               setEditing(false);
               event.currentTarget.blur();
@@ -139,33 +97,18 @@ export const TemporalInput = forwardRef<HTMLInputElement, Props>(
             onKeyDown?.(event);
           }}
         />
-        {type === 'date' && !readOnly && (
-          <DatePicker
+        {!readOnly && (
+          <TemporalInputAccessories
+            type={type}
             disabled={disabled}
             value={committed}
-            onChange={choose}
             showToday={showToday}
-          />
-        )}
-        {type === 'time' && !readOnly && (
-          <TimePicker disabled={disabled} getValue={() => committed} onChange={choose} />
-        )}
-        {!readOnly && (
-          <button
-            type="button"
-            className={styles.clear}
-            aria-label={type === 'date' ? 'Очистить дату' : 'Очистить время'}
-            title={type === 'date' ? 'Очистить дату' : 'Очистить время'}
-            disabled={disabled}
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
+            onChange={choose}
+            onClear={() => {
               inputRef.current?.focus();
               choose('');
             }}
-          >
-            <span aria-hidden="true">×</span>
-          </button>
+          />
         )}
       </span>
     );

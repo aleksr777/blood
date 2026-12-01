@@ -11,7 +11,9 @@ const listFiles = (directory, prefix = '') =>
     return entry.isDirectory() ? listFiles(join(directory, entry.name), `${path}/`) : [path];
   });
 
-const files = listFiles(dist).filter((file) => file !== 'sw.js').sort();
+const files = listFiles(dist)
+  .filter((file) => file !== 'sw.js')
+  .sort();
 const digest = createHash('sha256');
 for (const file of files) {
   digest.update(file);

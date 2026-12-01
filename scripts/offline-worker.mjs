@@ -4,9 +4,9 @@ const APP_ROOT = self.registration.scope;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(PRECACHE.map((path) => new URL(path, APP_ROOT).href)),
-    ),
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE.map((path) => new URL(path, APP_ROOT).href))),
   );
 });
 
@@ -33,7 +33,11 @@ const findCachedResponse = async (cache, request) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || !url.href.startsWith(APP_ROOT))
+  if (
+    request.method !== 'GET' ||
+    url.origin !== self.location.origin ||
+    !url.href.startsWith(APP_ROOT)
+  )
     return;
 
   event.respondWith(

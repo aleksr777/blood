@@ -1,12 +1,12 @@
-import { FormInput } from '../form-input/form-input';
 import { RadioOption } from '../radio-option/radio-option';
 import { useEffect } from 'react';
 import { useSavedDocumentScope } from '../saved-document/saved-document-scope';
 import { WarningNotice } from '../warning-notice/warning-notice';
 import { getCompatibilityDangerWarning } from './compatibility-validation';
-import { getReagentExpirationWarning, REAGENTS } from './reagent-defaults';
+import { DEFAULT_RESULTS, RADIO_GROUPS } from './compatibility-options';
+import { REAGENTS } from './reagent-defaults';
+import { CompatibilityReagentFields } from './compatibility-reagent-fields';
 import { updateReagentManufacturerFields } from './reagent-manufacturer-values';
-import { ProtocolFieldControl } from './protocol-field-control';
 import type { ProtocolValues } from './protocol-types';
 import styles from './compatibility-tests-fields.module.css';
 type Props = {
@@ -14,36 +14,6 @@ type Props = {
   values: ProtocolValues;
   onChange: (values: ProtocolValues) => void;
 };
-const DEFAULT_RESULTS = {
-  confirmedRecipientAboResult: 'Подтверждено',
-  confirmedDonorAboResult: 'Подтверждено',
-  planeTestResult: 'Совместимо',
-  biologicalTestResult: 'Совместимо',
-} as const;
-
-const RADIO_GROUPS = [
-  {
-    name: 'confirmedRecipientAboResult',
-    label: 'Подтверждена группа крови реципиента',
-    options: ['Подтверждено', 'Не подтверждено'],
-  },
-  {
-    name: 'confirmedDonorAboResult',
-    label: 'Подтверждена группа крови донора',
-    options: ['Подтверждено', 'Не подтверждено'],
-  },
-  {
-    name: 'planeTestResult',
-    label: 'Проба на плоскости',
-    options: ['Совместимо', 'Несовместимо'],
-  },
-  {
-    name: 'biologicalTestResult',
-    label: 'Биологическая проба',
-    options: ['Совместимо', 'Несовместимо'],
-  },
-] as const;
-
 export const CompatibilityTestsFields = ({ values, onChange, applyDefaults = true }: Props) => {
   const savedDocument = useSavedDocumentScope();
   const change = (name: string, value: string, previousOptionValue?: string) => {
@@ -75,44 +45,15 @@ export const CompatibilityTestsFields = ({ values, onChange, applyDefaults = tru
   return (
     <div className={styles.root}>
       <div className={styles.reagentList}>
-        {REAGENTS.map((reagent) => {
-          const expirationWarning = savedDocument
-            ? ''
-            : getReagentExpirationWarning(reagent.title, values[reagent.expiration]);
-
-          return (
-            <fieldset key={reagent.series} className={styles.reagentGroup}>
-              <legend>{reagent.title}</legend>
-              <div className={styles.reagentGrid}>
-                <ProtocolFieldControl
-                  field={{ name: reagent.series, label: 'Серия' }}
-                  value={values[reagent.series] ?? ''}
-                  onChange={change}
-                />
-                <label>
-                  <span>Годен до</span>
-                  <FormInput
-                    type="date"
-                    showToday={false}
-                    name={reagent.expiration}
-                    value={values[reagent.expiration] ?? ''}
-                    onValueChange={(next) => change(reagent.expiration, next)}
-                  />
-                </label>
-                <ProtocolFieldControl
-                  field={{ name: reagent.manufacturer, label: 'Производитель (коротко)' }}
-                  value={values[reagent.manufacturer] ?? ''}
-                  onChange={change}
-                />
-              </div>
-
-              <WarningNotice
-                className={styles.reagentWarning}
-                message={expirationWarning ? `Внимание: ${expirationWarning}.` : ''}
-              />
-            </fieldset>
-          );
-        })}
+        {REAGENTS.map((reagent) => (
+          <CompatibilityReagentFields
+            key={reagent.series}
+            reagent={reagent}
+            values={values}
+            savedDocument={savedDocument}
+            onChange={change}
+          />
+        ))}
       </div>
 
       <WarningNotice message={compatibilityDangerWarning} danger />

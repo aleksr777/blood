@@ -35,7 +35,7 @@ const isBefore = (first: Node, second: Node) =>
   Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 it.each(['donor', 'indications'] as const)(
-  'показывает показания перед гемаконом и блокирует ввод до выбора группы (%s)',
+  'показывает показания перед гемаконом после выбора группы и названия (%s)',
   (blockId) => {
     const onSave = vi.fn();
     render(
@@ -58,27 +58,27 @@ it.each(['donor', 'indications'] as const)(
     const dialog = screen.getByRole('dialog', {
       name: 'Компонент крови и показания к трансфузии',
     });
-    const dependent = dialog.querySelector(
-      'fieldset[data-component-dependent]',
-    ) as HTMLFieldSetElement;
-    expect(dependent.disabled).toBe(true);
-    const controls = dependent.querySelectorAll('input, button, textarea, select');
-    expect(Array.from(controls).every((control) => control.matches(':disabled'))).toBe(true);
+    expect(dialog.querySelector('fieldset[data-component-dependent]')).toBeNull();
     expect(
       screen.queryByRole('textbox', { name: 'Наименование компонента донорской крови' }),
     ).toBeNull();
 
-    const indications = screen.getByText('Показания к трансфузии');
-    const donor = screen.getByText('Данные гемакона');
-    expect(isBefore(indications, donor)).toBe(true);
+    expect(screen.queryByText('Показания к трансфузии')).toBeNull();
+    expect(screen.queryByText('Данные гемакона')).toBeNull();
 
     const select = screen.getByRole('button', { name: 'Эритроциты' }) as HTMLButtonElement;
     expect(select.disabled).toBe(false);
     fireEvent.click(select);
-    expect(dependent.disabled).toBe(false);
     const name = screen.getByRole('textbox', {
       name: 'Наименование компонента донорской крови',
     });
+    expect(dialog.querySelector('fieldset[data-component-dependent]')).toBeNull();
+    fireEvent.change(name, { target: { value: '   ' } });
+    expect(dialog.querySelector('fieldset[data-component-dependent]')).toBeNull();
+    fireEvent.change(name, { target: { value: 'Эритроцитная взвесь' } });
+    const indications = screen.getByText('Показания к трансфузии');
+    const donor = screen.getByText('Данные гемакона');
+    expect(isBefore(indications, donor)).toBe(true);
     expect(isBefore(name, indications)).toBe(true);
     const anemic = screen.getByRole('checkbox', { name: 'Анемический синдром' });
     expect(anemic.matches(':disabled')).toBe(false);
@@ -86,15 +86,16 @@ it.each(['donor', 'indications'] as const)(
     expect(onSave).toHaveBeenLastCalledWith({ indicationRbcAnemicSyndrome: '1' });
     fireEvent.click(select);
     expect(select.getAttribute('aria-pressed')).toBe('false');
-    expect(dependent.disabled).toBe(true);
+    expect(dialog.querySelector('fieldset[data-component-dependent]')).toBeNull();
     expect(name.isConnected).toBe(false);
-    expect(onSave).toHaveBeenLastCalledWith({
-      componentGroup: '',
-      indicationComponent: '',
-      componentName: '',
-      componentNamesByGroup: '{"erythrocytes":""}',
-      lastSelectedComponentGroup: 'erythrocytes',
-    });
+    expect(onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        componentGroup: '',
+        indicationComponent: '',
+        componentName: 'Эритроцитная взвесь',
+        lastSelectedComponentGroup: 'erythrocytes',
+      }),
+    );
   },
 );
 

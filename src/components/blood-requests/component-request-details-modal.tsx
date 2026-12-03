@@ -1,6 +1,9 @@
 import { BloodComponentSelector } from '../blood-component-selector/blood-component-selector';
 import Modal from '../modal/modal';
-import { BLOOD_COMPONENTS, selectedBloodComponentGroup } from '../../domain/blood-components';
+import {
+  hasCompleteBloodComponentSelection,
+  selectedBloodComponentGroup,
+} from '../../domain/blood-components';
 import type { ProtocolValues } from '../transfusion-protocol/protocol-types';
 import type { ComponentRequestDetailsValues } from './component-request-details-types';
 import { ComponentRequestQuantityFields } from './component-request-quantity-fields';
@@ -24,7 +27,7 @@ export const ComponentRequestDetailsModal = ({
   onClose,
 }: Props) => {
   const group = selectedBloodComponentGroup(values.indicationValues, values.requiredComponent);
-  const hasSelectedComponent = BLOOD_COMPONENTS.some(({ value }) => value === group);
+  const ready = hasCompleteBloodComponentSelection(group, values.requiredComponent);
   const catalogOptions = componentCatalogForGroup(group);
   // Keep older saved requests readable even when a code is no longer selectable.
   const selectedCode = values.componentCode;
@@ -90,23 +93,23 @@ export const ComponentRequestDetailsModal = ({
           }}
         />
 
-        <fieldset
-          className={styles.dependentFields}
-          disabled={!hasSelectedComponent}
-          data-component-dependent
-        >
-          <ComponentRequestQuantityFields
-            group={group}
-            values={values}
-            indications={indications}
-            onChange={onChange}
-          />
-          <ComponentRequestIndividualSelectionFields values={values} onChange={onChange} />
-        </fieldset>
-        <p className={styles.note}>
-          Коды показаний приведены по приложению № 18 к приказу № 447н. Выбор кода должен
-          соответствовать клиническим данным реципиента.
-        </p>
+        {ready && (
+          <>
+            <fieldset className={styles.dependentFields} data-component-dependent>
+              <ComponentRequestQuantityFields
+                group={group}
+                values={values}
+                indications={indications}
+                onChange={onChange}
+              />
+              <ComponentRequestIndividualSelectionFields values={values} onChange={onChange} />
+            </fieldset>
+            <p className={styles.note}>
+              Коды показаний приведены по приложению № 18 к приказу № 447н. Выбор кода должен
+              соответствовать клиническим данным реципиента.
+            </p>
+          </>
+        )}
       </div>
     </Modal>
   );

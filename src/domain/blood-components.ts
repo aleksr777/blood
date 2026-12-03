@@ -34,6 +34,9 @@ export const BLOOD_COMPONENTS = [
 export const getBloodComponentNameCategory = (group?: string) =>
   BLOOD_COMPONENTS.some(({ value }) => value === group) ? `componentName:${group}` : null;
 
+export const hasCompleteBloodComponentSelection = (group: string, name: string) =>
+  BLOOD_COMPONENTS.some(({ value }) => value === group) && Boolean(name.trim());
+
 export const inferBloodComponentGroup = (name = '') => {
   const normalized = name.trim().toLocaleLowerCase('ru-RU');
   if (normalized.includes('эритроц') || normalized.includes('эритромас')) return 'erythrocytes';

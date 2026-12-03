@@ -5,7 +5,10 @@ import {
   BloodComponentSelector,
   type BloodComponentSelection,
 } from '../blood-component-selector/blood-component-selector';
-import { BLOOD_COMPONENTS, selectedBloodComponentGroup } from '../../domain/blood-components';
+import {
+  hasCompleteBloodComponentSelection,
+  selectedBloodComponentGroup,
+} from '../../domain/blood-components';
 import { rememberedComponentValue } from '../../domain/component-memory';
 import type { ProtocolValues } from '../transfusion-protocol/protocol-types';
 import { BoundedIntegerInput } from '../bounded-integer-input/bounded-integer-input';
@@ -36,7 +39,7 @@ export const IndividualSelectionComponentModal = ({
     componentGroup: component,
     indicationComponent: component,
   };
-  const hasSelectedComponent = BLOOD_COMPONENTS.some(({ value }) => value === component);
+  const ready = hasCompleteBloodComponentSelection(component, requiredComponent);
   const handleIndicationsChange = (changes: ProtocolValues) => {
     onIndicationsChange({
       ...(component ? { componentGroup: component, indicationComponent: component } : {}),
@@ -72,25 +75,21 @@ export const IndividualSelectionComponentModal = ({
           onChange={handleComponentChange}
         />
 
-        <fieldset
-          className={styles.dependentFields}
-          disabled={!hasSelectedComponent}
-          data-component-dependent
-        >
-          <div className={styles.localGrid}>
-            <label className={styles.quantityField}>
-              <span>Количество доз</span>
-              <BoundedIntegerInput
-                name="quantity"
-                min={1}
-                max={99}
-                value={quantity}
-                onChange={(value) => onLocalChange({ quantity: value })}
-              />
-            </label>
-          </div>
+        {ready && (
+          <fieldset className={styles.dependentFields} data-component-dependent>
+            <div className={styles.localGrid}>
+              <label className={styles.quantityField}>
+                <span>Количество доз</span>
+                <BoundedIntegerInput
+                  name="quantity"
+                  min={1}
+                  max={99}
+                  value={quantity}
+                  onChange={(value) => onLocalChange({ quantity: value })}
+                />
+              </label>
+            </div>
 
-          {hasSelectedComponent && (
             <section className={styles.indicationsSection}>
               <h3 className={styles.sectionTitle}>Показания к трансфузии</h3>
               <IndicationsFields
@@ -99,15 +98,15 @@ export const IndividualSelectionComponentModal = ({
                 onChange={handleIndicationsChange}
               />
             </section>
-          )}
 
-          <div className={styles.localGrid}>
-            <IndividualSelectionReasonSelect
-              value={individualSelectionIndications}
-              onChange={(value) => onLocalChange({ individualSelectionIndications: value })}
-            />
-          </div>
-        </fieldset>
+            <div className={styles.localGrid}>
+              <IndividualSelectionReasonSelect
+                value={individualSelectionIndications}
+                onChange={(value) => onLocalChange({ individualSelectionIndications: value })}
+              />
+            </div>
+          </fieldset>
+        )}
       </div>
     </Modal>
   );

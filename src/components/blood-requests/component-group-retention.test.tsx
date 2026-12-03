@@ -67,13 +67,13 @@ it('restores code, name, quantity, and indications after deselecting and reselec
   expect(cleared.componentCode).toBe('ЭВ-Л');
   expect(cleared.requiredComponent).toBe(storedRequest.requiredComponent);
   expect(cleared.transfusionIndicationCode).toBe('1.1');
-  const quantity = screen.getByRole('spinbutton', { name: 'Количество, единиц (графа 7)' });
-  expect(quantity.matches(':disabled')).toBe(true);
+  expect(screen.queryByRole('spinbutton', { name: 'Количество, единиц (графа 7)' })).toBeNull();
   fireEvent.click(button);
   const codeInput = screen.getByRole('textbox', {
     name: 'Идентификационный код (графа 6)',
   }) as HTMLInputElement;
   expect(codeInput.value).toContain('ЭВ-Л');
+  const quantity = screen.getByRole('spinbutton', { name: 'Количество, единиц (графа 7)' });
   expect((quantity as HTMLInputElement).value).toBe('2');
 });
 const DirectionHarness = () => {
@@ -107,12 +107,14 @@ it('preserves direction inputs through deselecting and reselecting the group', (
   fireEvent.click(erythrocytes);
   expect(screen.getByTestId('local').textContent).toContain('Отмытые эритроциты');
   expect(screen.getByTestId('local').textContent).toContain('Причина подбора');
-  const reason = screen.getByRole('textbox', { name: 'Показания для индивидуального подбора' });
-  expect(reason.matches(':disabled')).toBe(true);
+  expect(
+    screen.queryByRole('textbox', { name: 'Показания для индивидуального подбора' }),
+  ).toBeNull();
   fireEvent.click(erythrocytes);
   const name = screen.getByRole('textbox', {
     name: 'Наименование компонента донорской крови',
   }) as HTMLInputElement;
   expect(name.value).toBe('Отмытые эритроциты');
+  const reason = screen.getByRole('textbox', { name: 'Показания для индивидуального подбора' });
   expect((reason as HTMLInputElement).value).toBe('Причина подбора');
 });

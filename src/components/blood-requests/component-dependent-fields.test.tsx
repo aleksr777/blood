@@ -3,9 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ComponentRequestDetailsModal } from './component-request-details-modal';
-import { IndividualSelectionComponentModal } from './individual-selection-component-modal';
 import type { ComponentRequestDetailsValues } from './component-request-details-types';
-import type { ProtocolValues } from '../transfusion-protocol/protocol-types';
 
 vi.mock('../modal/modal', () => ({
   default: ({ title, children }: { title: string; children: ReactNode }) => (
@@ -33,8 +31,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const dependentFields = () =>
-  document.querySelector('fieldset[data-component-dependent]') as HTMLFieldSetElement;
+const dependentFields = () => document.querySelector('fieldset[data-component-dependent]');
 
 const emptyDetails: ComponentRequestDetailsValues = {
   requiredComponent: '',
@@ -64,61 +61,35 @@ const RequestHarness = () => {
   );
 };
 
-const DirectionHarness = () => {
-  const [indicationValues, setIndicationValues] = useState<ProtocolValues>({});
-  const [local, setLocal] = useState({
-    requiredComponent: '',
-    quantity: '',
-    individualSelectionIndications: '',
-  });
-  return (
-    <IndividualSelectionComponentModal
-      {...local}
-      indicationValues={indicationValues}
-      onLocalChange={(changes) => setLocal((current) => ({ ...current, ...changes }))}
-      onIndicationsChange={(changes) =>
-        setIndicationValues((current) => ({ ...current, ...changes }))
-      }
-      onClose={() => undefined}
-    />
-  );
-};
-
-it('блокирует поля заявки до выбора группы компонента крови', () => {
+it('скрывает поля заявки до выбора группы и наименования компонента крови', () => {
   render(<RequestHarness />);
   expect(screen.getByRole('dialog', { name: 'Компонент крови и показания' })).toBeTruthy();
-  const dependent = dependentFields();
-  expect(dependent.disabled).toBe(true);
-  expect(
-    Array.from(dependent.querySelectorAll('input, select, textarea, button')).every((control) =>
-      control.matches(':disabled'),
-    ),
-  ).toBe(true);
+  expect(dependentFields()).toBeNull();
+  expect(screen.queryByRole('spinbutton', { name: 'Количество, единиц (графа 7)' })).toBeNull();
+  expect(screen.queryByText(/Коды показаний приведены/)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Эритроциты' }));
+  const name = screen.getByRole('textbox', {
+    name: 'Идентификационный код (графа 6)',
+  });
+  expect(dependentFields()).toBeNull();
+  fireEvent.change(name, { target: { value: '   ' } });
+  expect(dependentFields()).toBeNull();
+  fireEvent.change(name, { target: { value: 'Свой компонент' } });
+  expect(dependentFields()).toBeTruthy();
   const quantity = screen.getByRole('spinbutton', {
     name: 'Количество, единиц (графа 7)',
-  });
-  expect(quantity.matches(':disabled')).toBe(true);
-  fireEvent.click(screen.getByRole('button', { name: 'Эритроциты' }));
-  expect(dependent.disabled).toBe(false);
-  expect(quantity.matches(':disabled')).toBe(false);
+  }) as HTMLInputElement;
+  expect(screen.getByText(/Коды показаний приведены/)).toBeTruthy();
   const indicationSelect = screen.getByRole('textbox', {
     name: 'Код показания к трансфузии (графа 8)',
   });
-  expect(indicationSelect.matches(':disabled')).toBe(false);
-});
-
-it('блокирует количество и показания в направлении до выбора группы', () => {
-  render(<DirectionHarness />);
-  const dependent = dependentFields();
-  expect(dependent.disabled).toBe(true);
-  const quantity = screen.getByRole('spinbutton', { name: 'Количество доз' });
-  const indication = screen.getByRole('textbox', {
-    name: 'Показания для индивидуального подбора',
-  });
-  expect(quantity.matches(':disabled')).toBe(true);
-  expect(indication.matches(':disabled')).toBe(true);
-  fireEvent.click(screen.getByRole('button', { name: 'Плазма' }));
-  expect(dependent.disabled).toBe(false);
-  expect(quantity.matches(':disabled')).toBe(false);
-  expect(indication.matches(':disabled')).toBe(false);
+  expect(indicationSelect).toBeTruthy();
+  fireEvent.change(quantity, { target: { value: '2' } });
+  fireEvent.change(name, { target: { value: '' } });
+  expect(dependentFields()).toBeNull();
+  fireEvent.change(name, { target: { value: 'Свой компонент' } });
+  expect(
+    (screen.getByRole('spinbutton', { name: 'Количество, единиц (графа 7)' }) as HTMLInputElement)
+      .value,
+  ).toBe('2');
 });

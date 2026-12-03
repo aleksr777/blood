@@ -60,7 +60,11 @@ export const secondPageBlockConfigs: ProtocolBlockConfig[] = [
     size: 'medium',
     fields: [
       { name: 'doctorName', label: 'ФИО врача', wide: true },
-      { name: 'nurseName', label: 'ФИО мед. сестры / мед. брата', wide: true },
+      {
+        name: 'nurseName',
+        label: 'ФИО мед. сестры / мед. брата (для заполнения "Лист регистрации трансфузий")',
+        wide: true,
+      },
     ],
   },
 ];

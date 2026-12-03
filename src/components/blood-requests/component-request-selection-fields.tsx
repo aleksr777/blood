@@ -19,12 +19,7 @@ export const ComponentRequestIndividualSelectionFields = ({ values, onChange }: 
           { value: 'yes', label: 'Да' },
           { value: 'no', label: 'Нет' },
         ]}
-        onChange={(next) =>
-          onChange({
-            individualSelectionRequired: next,
-            ...(next !== 'yes' ? { individualSelectionCode: '' } : {}),
-          })
-        }
+        onChange={(next) => onChange({ individualSelectionRequired: next })}
       />
     </div>
     {values.individualSelectionRequired === 'yes' && (

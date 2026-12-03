@@ -10,7 +10,7 @@ vi.mock('./individual-selection-reason-select', () => ({
 }));
 afterEach(cleanup);
 
-it('clears the requested selection and its code when the selected radio is clicked again', () => {
+it('keeps the typed reason when switching selection radio buttons', () => {
   const Field = () => {
     const [values, setValues] = useState<ComponentRequestDetailsValues>({
       requiredComponent: 'Эритроциты',
@@ -39,10 +39,18 @@ it('clears the requested selection and its code when the selected radio is click
     '"individualSelectionRequired":""',
   );
   expect(screen.getByText(/individualSelectionCode/).textContent).toContain(
-    '"individualSelectionCode":""',
+    '"individualSelectionCode":"3"',
   );
   fireEvent.click(screen.getByRole('radio', { name: 'Нет' }));
   expect((screen.getByRole('radio', { name: 'Нет' }) as HTMLInputElement).checked).toBe(true);
+  expect(screen.getByText(/individualSelectionCode/).textContent).toContain(
+    '"individualSelectionCode":"3"',
+  );
   fireEvent.click(screen.getByRole('radio', { name: 'Нет' }));
   expect((screen.getByRole('radio', { name: 'Нет' }) as HTMLInputElement).checked).toBe(false);
+  fireEvent.click(screen.getByRole('radio', { name: 'Да' }));
+  expect(screen.getByText('Показание к подбору')).toBeTruthy();
+  expect(screen.getByText(/individualSelectionCode/).textContent).toContain(
+    '"individualSelectionCode":"3"',
+  );
 });

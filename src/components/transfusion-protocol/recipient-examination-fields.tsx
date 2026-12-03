@@ -24,11 +24,7 @@ export const RecipientExaminationFields = ({
   const recipientRh = normalizeBloodGroupRh(values.recipientRh);
   const bloodGroupTone = getBloodGroupTone(recipientRh);
 
-  const setStatus = (status: string) =>
-    onChange({
-      alloimmuneAntibodyStatus: status,
-      ...(!status ? { alloimmuneAntibodies: '' } : {}),
-    });
+  const setStatus = (status: string) => onChange({ alloimmuneAntibodyStatus: status });
   return (
     <div className={styles.root}>
       <div className={styles.topGrid}>

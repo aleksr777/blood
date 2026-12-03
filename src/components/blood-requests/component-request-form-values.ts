@@ -11,7 +11,10 @@ export const visibleRequestComponentValues = (
   const selected = explicitGroup
     ? BLOOD_COMPONENTS.some(({ value }) => value === selectedGroup)
     : Boolean(selectedGroup || values.requiredComponent || values.componentCode);
-  if (selected) return values;
+  if (selected)
+    return values.individualSelectionRequired === 'yes'
+      ? values
+      : { ...values, individualSelectionCode: '' };
 
   return {
     ...values,

@@ -47,6 +47,7 @@ it('can deselect a group in the indications editor and switch to another group',
     componentGroup: '',
     indicationComponent: '',
     componentName: 'Отмытые эритроциты',
+    componentNamesByGroup: '{"erythrocytes":"Отмытые эритроциты"}',
     lastSelectedComponentGroup: 'erythrocytes',
   });
   fireEvent.click(screen.getByRole('button', { name: 'Плазма' }));
@@ -54,6 +55,7 @@ it('can deselect a group in the indications editor and switch to another group',
     componentGroup: 'plasma-cryo',
     indicationComponent: 'plasma-cryo',
     componentName: '',
+    componentNamesByGroup: '{"erythrocytes":"Отмытые эритроциты"}',
     lastSelectedComponentGroup: 'plasma-cryo',
   });
 });
@@ -104,6 +106,7 @@ it('keeps the component name and indications editable in the selection direction
   expect(onIndicationsChange).toHaveBeenLastCalledWith({
     componentGroup: 'plasma-cryo',
     indicationComponent: 'plasma-cryo',
+    componentNamesByGroup: '{"erythrocytes":"Отмытые эритроциты"}',
     lastSelectedComponentGroup: 'plasma-cryo',
   });
   expect(onLocalChange).toHaveBeenLastCalledWith({ requiredComponent: '' });

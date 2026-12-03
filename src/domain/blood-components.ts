@@ -1,4 +1,5 @@
 import { TRANSFUSABLE_COMPONENTS } from './transfusable-components';
+import { rememberedComponentValue } from './component-memory';
 
 export const BLOOD_COMPONENTS = [
   {
@@ -57,15 +58,31 @@ export const selectedBloodComponentGroup = (
 };
 
 export const componentGroupChanges = (
-  values: { componentGroup?: string; indicationComponent?: string; componentName?: string },
+  values: {
+    componentGroup?: string;
+    indicationComponent?: string;
+    componentName?: string;
+    componentNamesByGroup?: string;
+  },
   group: string,
   name: string,
-) => ({
-  componentGroup: group,
-  indicationComponent: group,
-  componentName: name,
-  lastSelectedComponentGroup: group || selectedBloodComponentGroup(values, values.componentName),
-});
+) => {
+  const currentGroup = selectedBloodComponentGroup(values, values.componentName);
+  const { value, memory } = rememberedComponentValue({
+    memory: values.componentNamesByGroup,
+    currentGroup,
+    nextGroup: group,
+    currentValue: values.componentName ?? '',
+    editedValue: name,
+  });
+  return {
+    componentGroup: group,
+    indicationComponent: group,
+    componentName: value,
+    componentNamesByGroup: memory,
+    lastSelectedComponentGroup: group || currentGroup,
+  };
+};
 
 export const visibleProtocolComponentValues = <T extends Record<string, string>>(values: T): T =>
   selectedBloodComponentGroup(values, values.componentName) ? values : ({} as T);

@@ -40,6 +40,7 @@ const normalizeValue = (value: unknown): unknown => {
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
     .flatMap(([key, item]) => {
       if (key === 'previousTransfusionsSuggestedText') return [];
+      if (key === 'componentNamesByGroup' || key === 'componentCodesByGroup') return [];
       const legacyText = (value as Record<string, unknown>)[LEGACY_RADIO_TEXT[key]];
       if (
         item === '' &&

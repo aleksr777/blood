@@ -5,6 +5,7 @@ import type { ProtocolValues } from '../transfusion-protocol/protocol-types';
 import type { ComponentRequestDetailsValues } from './component-request-details-types';
 import { ComponentRequestQuantityFields } from './component-request-quantity-fields';
 import { ComponentRequestIndividualSelectionFields } from './component-request-selection-fields';
+import { requestComponentMemory } from './component-request-name-memory';
 import { componentCatalogForGroup } from './component-request-catalog';
 import { TRANSFUSION_INDICATIONS, indicationOptionsForComponent } from './component-request-447n';
 import styles from './component-request-details-modal.module.css';
@@ -31,6 +32,17 @@ export const ComponentRequestDetailsModal = ({
 
   const selectComponent = ({ code, name }: { code: string; name: string }) => {
     const options = indicationOptionsForComponent(code, group);
+    const memory = requestComponentMemory({
+      values,
+      currentGroup: group,
+      nextGroup: group,
+      name,
+      code,
+    });
+    onIndicationsChange({
+      componentNamesByGroup: memory.componentNamesByGroup,
+      componentCodesByGroup: memory.componentCodesByGroup,
+    });
     onChange({
       componentCode: code,
       requiredComponent: name,
@@ -54,16 +66,26 @@ export const ComponentRequestDetailsModal = ({
           selectedCode={selectedCode}
           onCodedChange={selectComponent}
           onChange={({ group: nextGroup, name }) => {
+            const memory = requestComponentMemory({
+              values,
+              currentGroup: group,
+              nextGroup,
+              name,
+              code: values.componentCode,
+            });
             const previousGroup = group || values.indicationValues.lastSelectedComponentGroup;
             const switched = Boolean(nextGroup && previousGroup && nextGroup !== previousGroup);
             onIndicationsChange({
               componentGroup: nextGroup,
               indicationComponent: nextGroup,
               lastSelectedComponentGroup: nextGroup || previousGroup,
+              componentNamesByGroup: memory.componentNamesByGroup,
+              componentCodesByGroup: memory.componentCodesByGroup,
             });
             onChange({
-              requiredComponent: switched ? '' : name,
-              ...(switched ? { componentCode: '', transfusionIndicationCode: '' } : {}),
+              requiredComponent: memory.requiredComponent,
+              componentCode: memory.componentCode,
+              ...(switched ? { transfusionIndicationCode: '' } : {}),
             });
           }}
         />

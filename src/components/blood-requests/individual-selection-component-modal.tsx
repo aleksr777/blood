@@ -6,6 +6,7 @@ import {
   type BloodComponentSelection,
 } from '../blood-component-selector/blood-component-selector';
 import { BLOOD_COMPONENTS, selectedBloodComponentGroup } from '../../domain/blood-components';
+import { rememberedComponentValue } from '../../domain/component-memory';
 import type { ProtocolValues } from '../transfusion-protocol/protocol-types';
 import { BoundedIntegerInput } from '../bounded-integer-input/bounded-integer-input';
 import styles from './individual-selection-component-modal.module.css';
@@ -44,17 +45,20 @@ export const IndividualSelectionComponentModal = ({
   };
 
   const handleComponentChange = ({ group, name }: BloodComponentSelection) => {
-    if (
-      group !== indicationValues.componentGroup ||
-      group !== indicationValues.indicationComponent
-    ) {
-      handleIndicationsChange({
-        componentGroup: group,
-        indicationComponent: group,
-        lastSelectedComponentGroup: group || component,
-      });
-    }
-    onLocalChange({ requiredComponent: name });
+    const remembered = rememberedComponentValue({
+      memory: indicationValues.componentNamesByGroup,
+      currentGroup: component,
+      nextGroup: group,
+      currentValue: requiredComponent,
+      editedValue: name,
+    });
+    handleIndicationsChange({
+      componentGroup: group,
+      indicationComponent: group,
+      lastSelectedComponentGroup: group || component,
+      componentNamesByGroup: remembered.memory,
+    });
+    onLocalChange({ requiredComponent: remembered.value });
   };
 
   return (

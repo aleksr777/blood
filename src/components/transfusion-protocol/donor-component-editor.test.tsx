@@ -118,6 +118,7 @@ it('changes the component and indication group together from the single selector
     componentGroup: 'plasma-cryo',
     indicationComponent: 'plasma-cryo',
     componentName: '',
+    componentNamesByGroup: '{"erythrocytes":"Отмытые эритроциты"}',
     lastSelectedComponentGroup: 'plasma-cryo',
   });
   expect(nameInput().value).toBe('');

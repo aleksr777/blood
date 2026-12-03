@@ -34,7 +34,6 @@
 .description {
   composes: ui-field-label from global;
   display: flex;
-  margin-top: 0.8rem;
   flex-direction: column;
   gap: 0.4rem;
 }

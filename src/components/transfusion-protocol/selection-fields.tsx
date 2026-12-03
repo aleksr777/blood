@@ -1,4 +1,5 @@
 import { RadioOption } from '../radio-option/radio-option';
+import { RadioLinkedDetails } from '../radio-option/radio-linked-details';
 import { ProtocolFieldControl } from './protocol-field-control';
 import { getSelectionStatus, SELECTION_STATUS } from './selection-model';
 import type { ProtocolFieldConfig, ProtocolValues } from './protocol-types';
@@ -55,7 +56,7 @@ export const SelectionFields = ({ values, onChange }: Props) => {
         </div>
       </fieldset>
 
-      {status === SELECTION_STATUS.performed && (
+      <RadioLinkedDetails open={status === SELECTION_STATUS.performed} section>
         <div className={styles.details}>
           {DETAIL_FIELDS.map((field) => (
             <ProtocolFieldControl
@@ -84,7 +85,7 @@ export const SelectionFields = ({ values, onChange }: Props) => {
             </div>
           </fieldset>
         </div>
-      )}
+      </RadioLinkedDetails>
     </div>
   );
 };

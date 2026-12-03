@@ -1,4 +1,5 @@
 import { RadioOption } from '../radio-option/radio-option';
+import { RadioLinkedDetails } from '../radio-option/radio-linked-details';
 import { useEffect } from 'react';
 import { ProtocolFieldControl } from './protocol-field-control';
 import { COMPLICATIONS_STATUS, getComplicationsStatus } from './complications-model';
@@ -75,7 +76,7 @@ export const ComplicationsFields = ({ values, onChange, applyDefaults = true }: 
         </div>
       </fieldset>
 
-      {status === COMPLICATIONS_STATUS.had && (
+      <RadioLinkedDetails open={status === COMPLICATIONS_STATUS.had} section>
         <div className={styles.details}>
           {DETAIL_FIELDS.map((field) => (
             <ProtocolFieldControl
@@ -86,7 +87,7 @@ export const ComplicationsFields = ({ values, onChange, applyDefaults = true }: 
             />
           ))}
         </div>
-      )}
+      </RadioLinkedDetails>
     </div>
   );
 };

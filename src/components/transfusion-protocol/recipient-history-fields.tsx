@@ -1,4 +1,5 @@
 import { RadioOption } from '../radio-option/radio-option';
+import { RadioLinkedDetails } from '../radio-option/radio-linked-details';
 import { FormTextarea } from '../form-input/form-input';
 import { useEffect, useState } from 'react';
 import { PreviousTransfusionInput } from './previous-transfusion-input';
@@ -109,7 +110,6 @@ export const RecipientHistoryFields = ({
       previousTransfusionsSuggestedText: generated,
     });
   };
-
   return (
     <div className={styles.root}>
       {showObstetricHistory && values.recipientSex === 'Женский' && (
@@ -156,8 +156,8 @@ export const RecipientHistoryFields = ({
                   ))}
                 </div>
 
-                {status === HISTORY_STATUS.had &&
-                  (index === 0 ? (
+                <RadioLinkedDetails open={status === HISTORY_STATUS.had}>
+                  {index === 0 ? (
                     <PreviousTransfusionInput
                       generated={generated}
                       manual={manual}
@@ -177,7 +177,8 @@ export const RecipientHistoryFields = ({
                       value={values[textName] ?? ''}
                       onChange={(event) => onChange({ [textName]: event.target.value })}
                     />
-                  ))}
+                  )}
+                </RadioLinkedDetails>
               </fieldset>
             </div>
           );

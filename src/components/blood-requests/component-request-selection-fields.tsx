@@ -1,4 +1,5 @@
 import { RadioGroup } from '../radio-option/radio-group';
+import { RadioLinkedDetails } from '../radio-option/radio-linked-details';
 import { IndividualSelectionReasonSelect } from './individual-selection-reason-select';
 import type { ComponentRequestDetailsValues } from './component-request-details-types';
 import styles from './component-request-details-modal.module.css';
@@ -22,7 +23,7 @@ export const ComponentRequestIndividualSelectionFields = ({ values, onChange }: 
         onChange={(next) => onChange({ individualSelectionRequired: next })}
       />
     </div>
-    {values.individualSelectionRequired === 'yes' && (
+    <RadioLinkedDetails open={values.individualSelectionRequired === 'yes'}>
       <div className={styles.selectionReason}>
         <IndividualSelectionReasonSelect
           coded
@@ -30,6 +31,6 @@ export const ComponentRequestIndividualSelectionFields = ({ values, onChange }: 
           onChange={(value) => onChange({ individualSelectionCode: value })}
         />
       </div>
-    )}
+    </RadioLinkedDetails>
   </fieldset>
 );

@@ -31,7 +31,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
         {...browserInputHintsOff}
         ref={ref}
         type={type}
-        spellCheck={props.spellCheck ?? (type === 'text' || type === 'search')}
+        spellCheck={false}
         maxLength={maxLength ?? (textTypes.has(type) ? TEXT_INPUT_MAX_LENGTH : undefined)}
       />
     );
@@ -51,7 +51,7 @@ export const FormTextarea = forwardRef<HTMLTextAreaElement, ComponentPropsWithou
       {...props}
       {...browserInputHintsOff}
       ref={ref}
-      spellCheck={props.spellCheck ?? true}
+      spellCheck={false}
       maxLength={maxLength}
     />
   ),

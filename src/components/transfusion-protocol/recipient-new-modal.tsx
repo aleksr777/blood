@@ -7,6 +7,7 @@ import { RecipientDataForm } from './recipient-data-form';
 import { RecipientDuplicateNotice } from './recipient-duplicate-notice';
 import type { ProtocolValues } from './protocol-types';
 import styles from './recipient-edit-modal.module.css';
+import { isStringRecord, useSessionState } from '../workspace-session/use-session-state';
 
 type Props = {
   onClose: () => void;
@@ -23,7 +24,12 @@ export const RecipientNewModal = ({
   onExisting,
   existingActionLabel = 'Использовать реципиента',
 }: Props) => {
-  const [values, setValues] = useState<ProtocolValues>({});
+  const sessionKey = `blood:ui:recipient-new:${window.location.hash}`;
+  const [values, setValues] = useSessionState<ProtocolValues>(sessionKey, {}, isStringRecord);
+  const close = () => {
+    window.sessionStorage.removeItem(sessionKey);
+    onClose();
+  };
   const fullName = values.recipientName ?? '';
   const [matches, setMatches] = useState<RecipientRecord[] | null>(null);
   const [checkedName, setCheckedName] = useState('');
@@ -57,7 +63,7 @@ export const RecipientNewModal = ({
         if (candidates.length > 0) return;
       }
       await onCreate(name, { ...values, recipientName: name });
-      onClose();
+      close();
     } catch (cause) {
       console.error('Не удалось создать реципиента:', cause);
       setError(cause instanceof Error ? cause.message : 'Не удалось создать реципиента.');
@@ -72,7 +78,7 @@ export const RecipientNewModal = ({
     setError('');
     try {
       await onExisting(recipient);
-      onClose();
+      close();
     } catch (cause) {
       console.error('Не удалось использовать реципиента:', cause);
       setError('Не удалось использовать выбранного реципиента.');
@@ -82,12 +88,7 @@ export const RecipientNewModal = ({
   };
 
   return (
-    <Modal
-      title="Новый реципиент"
-      onClose={onClose}
-      className={styles.modal}
-      dismissible={!checking}
-    >
+    <Modal title="Новый реципиент" onClose={close} className={styles.modal} dismissible={!checking}>
       {viewing && matches?.length ? (
         <>
           <RecipientMatchList

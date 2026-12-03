@@ -81,7 +81,11 @@ const getInitialActiveBlock = () => {
 const getInitialRegistryOpen = () => readStoredOpenWindow()?.type === 'registry';
 
 export const useProtocolWorkspace = () => {
-  const document = useDocumentState<ProtocolValues>(() => ({}), cleanProtocolDraft);
+  const document = useDocumentState<ProtocolValues>(
+    () => ({}),
+    cleanProtocolDraft,
+    'blood:ui:protocol:saved',
+  );
   const { values, setValues, open: openSavedDocument, isActive: hasSavedDocument } = document;
   const hasContent = hasDocumentContent('protocol', values);
   const [workingRecordId, setRecordId] = useState<number | null>(null);

@@ -34,6 +34,9 @@ export const prepareWorkspaceSession = () => {
       await database.resetWorkingDrafts();
       workingKeys.forEach((key) => window.localStorage.removeItem(key));
       pendingDocumentKeys.forEach((key) => window.sessionStorage.removeItem(key));
+      Object.keys(window.sessionStorage)
+        .filter((key) => key.startsWith('blood:ui:'))
+        .forEach((key) => window.sessionStorage.removeItem(key));
     }
     writeWorkspaceActivity(Date.now());
     window.localStorage.removeItem(RESET_PENDING_KEY);

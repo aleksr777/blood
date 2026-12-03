@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState, type SetStateAction } from 'react';
+import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react';
 import { preserveSavedRecipientIdentity } from '../../domain/saved-recipient-identity';
 import { getFormContentKey } from '../../domain/form-content';
+import { readSavedDocumentSession } from './saved-document-session';
 
 export type SavedDocumentMode = 'view' | 'edit';
 export type SavedDocumentReference = {
@@ -28,9 +29,21 @@ type SavedState<T> = {
 export const useDocumentState = <T extends Record<string, unknown>>(
   initial: () => T,
   cleanWorkingValuesOnClose?: (values: T) => T,
+  sessionKey?: string,
 ) => {
   const [workingValues, setWorkingValues] = useState<T>(initial);
-  const [saved, setSaved] = useState<SavedState<T> | null>(null);
+  const [saved, setSaved] = useState<SavedState<T> | null>(() =>
+    readSavedDocumentSession<T>(sessionKey),
+  );
+  useEffect(() => {
+    if (!sessionKey) return;
+    try {
+      if (saved) window.sessionStorage.setItem(sessionKey, JSON.stringify(saved));
+      else window.sessionStorage.removeItem(sessionKey);
+    } catch (error) {
+      console.error('Не удалось сохранить редактирование бланка:', error);
+    }
+  }, [saved, sessionKey]);
   const savedRef = useRef(saved);
   const publish = useCallback((next: SavedState<T> | null) => {
     savedRef.current = next;

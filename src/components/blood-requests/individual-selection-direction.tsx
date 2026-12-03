@@ -59,6 +59,7 @@ import { IndividualSelectionRecipientModal } from './individual-selection-recipi
 import { RequestEditorModal, type RequestEditorField } from './request-editor-modal';
 import { formatDoseQuantity, sanitizeDoseQuantity } from './dose-quantity';
 import { restoreRequestDraft } from './request-draft-values';
+import { useRequestWindowState } from './use-request-window-state';
 import {
   normalizeDirectionIndications,
   visibleDirectionComponentValues,
@@ -230,6 +231,7 @@ export const IndividualSelectionDirection = () => {
   const documentState = useDocumentState<DirectionDraft>(
     () => (initialStored.id === null ? initialStored.draft : emptyDraft()),
     clearIndividualSelectionStaff,
+    'blood:ui:individual-selection-direction:saved',
   );
   const {
     values: draft,
@@ -238,12 +240,22 @@ export const IndividualSelectionDirection = () => {
     isActive: hasSavedDocument,
   } = documentState;
   const hasContent = hasDocumentContent('individual-selection-direction', draft);
-  const [editor, setEditorState] = useState<Editor>(null);
+  const {
+    editor,
+    setEditor: setEditorState,
+    registryOpen,
+    setRegistryOpen,
+    returnToRecipientEditor,
+    setReturnToRecipientEditor,
+  } = useRequestWindowState<Exclude<Editor, null>>('individual-selection-direction', [
+    'component',
+    'recipient',
+    'history',
+    'footer',
+  ]);
   const setEditor = (next: Editor) => {
     if (next === null || !documentState.isReadOnly()) setEditorState(next);
   };
-  const [registryOpen, setRegistryOpen] = useState(false);
-  const [returnToRecipientEditor, setReturnToRecipientEditor] = useState(false);
   const savedList = useSavedDocumentList({
     kind: 'individual-selection-direction',
     record: documentState.record,
@@ -264,12 +276,16 @@ export const IndividualSelectionDirection = () => {
 
   useEffect(() => {
     if (initialStored.id === null) return;
+    if (hasSavedDocument()) {
+      window.localStorage.removeItem(SAVED_RECORD_ID_STORAGE_KEY);
+      return;
+    }
     openSavedDocument(
       { id: initialStored.id, recipientId: Number(initialStored.draft.sourceRecipientId) },
       initialStored.draft,
     );
     window.localStorage.removeItem(SAVED_RECORD_ID_STORAGE_KEY);
-  }, [initialStored, openSavedDocument]);
+  }, [initialStored, openSavedDocument, hasSavedDocument]);
 
   usePendingSavedDocument('individual-selection-direction', (record, mode) => {
     void openSavedDirection(record, mode);

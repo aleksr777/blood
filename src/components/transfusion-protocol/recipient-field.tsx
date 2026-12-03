@@ -12,6 +12,8 @@ import { RecipientNewModal } from './recipient-new-modal';
 import { hasSelectedRecipient } from './recipient-selection';
 import type { ProtocolValues } from './protocol-types';
 import styles from './recipient-field.module.css';
+import { isBoolean, useSessionState } from '../workspace-session/use-session-state';
+import { isRecipientRecord } from './recipient-session';
 
 type Props = {
   value: string;
@@ -30,8 +32,16 @@ export const RecipientField = ({
   onSelectRecipient,
   onOpenRecipients,
 }: Props) => {
-  const [newRecipientOpen, setNewRecipientOpen] = useState(false);
-  const [editingRecipient, setEditingRecipient] = useState<RecipientRecord | null>(null);
+  const [newRecipientOpen, setNewRecipientOpen] = useSessionState(
+    `blood:ui:recipient-field:new:${window.location.hash}`,
+    false,
+    isBoolean,
+  );
+  const [editingRecipient, setEditingRecipient] = useSessionState<RecipientRecord | null>(
+    `blood:ui:recipient-field:edit:${window.location.hash}`,
+    null,
+    isRecipientRecord,
+  );
   const [loadingRecipient, setLoadingRecipient] = useState(false);
   const [error, setError] = useState('');
   const selectedId = Number(recipientId);

@@ -27,8 +27,8 @@ it('disables browser suggestions on text, multiline, date and time inputs', () =
     expect(field.getAttribute('autocorrect')).toBe('off');
     expect(field.getAttribute('autocapitalize')).toBe('off');
   }
-  expect(screen.getByLabelText('ФИО').getAttribute('spellcheck')).toBe('true');
-  expect(screen.getByLabelText('Диагноз').getAttribute('spellcheck')).toBe('true');
+  expect(screen.getByLabelText('ФИО').getAttribute('spellcheck')).toBe('false');
+  expect(screen.getByLabelText('Диагноз').getAttribute('spellcheck')).toBe('false');
   expect(screen.getByLabelText('Без проверки').getAttribute('spellcheck')).toBe('false');
   expect(screen.getByLabelText('Дата').getAttribute('spellcheck')).toBe('false');
   expect(screen.getByLabelText('Время').getAttribute('spellcheck')).toBe('false');

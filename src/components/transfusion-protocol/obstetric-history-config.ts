@@ -25,3 +25,7 @@ export const obstetricHistoryFields: ProtocolFieldConfig[] = [
     required: true,
   },
 ];
+
+export const obstetricCountQuantityFields: ProtocolFieldConfig[] = obstetricHistoryFields
+  .filter(({ type }) => type === 'number')
+  .map(({ name, label }) => ({ name: `${name}Quantity`, label }));

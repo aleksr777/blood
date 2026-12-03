@@ -56,6 +56,26 @@
 
 .sex {
   grid-column: 1 / 3;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.sexOptions {
+  display: flex;
+  min-height: var(--control-height);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.grid .sexOption {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
 }
 
 .details {

@@ -1,5 +1,5 @@
 import { FormInput, FormTextarea } from '../form-input/form-input';
-import { CustomSelectField } from './custom-select-field';
+import { RadioOption } from '../radio-option/radio-option';
 import { DepartmentField } from './department-field';
 import { formatRecipientAge } from './recipient-demographics';
 import type { ProtocolValues } from './protocol-types';
@@ -43,17 +43,22 @@ export const PatientDetailsControls = ({
         <div className={styles.fieldLabel}>Возраст</div>
         <div className={styles.calculatedValue}>{disabled ? '—' : age || '—'}</div>
       </div>
-      <div className={styles.sex}>
-        <div className={styles.fieldLabel}>Пол</div>
-        <CustomSelectField
-          name="recipientSex"
-          label="Пол"
-          options={['Мужской', 'Женский']}
-          value={values.recipientSex ?? ''}
-          emptyLabel="Не указано"
-          onChange={(value) => onChange('recipientSex', value)}
-        />
-      </div>
+      <fieldset className={styles.sex}>
+        <legend className={styles.fieldLabel}>Пол</legend>
+        <div className={styles.sexOptions}>
+          {['Мужской', 'Женский'].map((option) => (
+            <RadioOption
+              key={option}
+              name="recipientSex"
+              className={styles.sexOption}
+              checked={values.recipientSex === option}
+              onChange={(checked) => onChange('recipientSex', checked ? option : '')}
+            >
+              {option}
+            </RadioOption>
+          ))}
+        </div>
+      </fieldset>
       <div className={styles.details}>
         <label>
           <span>№ медицинской карты</span>

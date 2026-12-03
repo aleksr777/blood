@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PatientDetailsFields } from './patient-details-fields';
@@ -7,6 +8,28 @@ vi.mock('../../storage/repositories/departments', () => ({
   loadDepartments: vi.fn(async () => []),
 }));
 afterEach(cleanup);
+
+it('selects and clears sex with two radio buttons', () => {
+  const Field = () => {
+    const [values, setValues] = useState({ recipientSex: 'Мужской' });
+    return (
+      <PatientDetailsFields
+        values={values}
+        onChange={(next) => setValues((current) => ({ ...current, ...next }))}
+      />
+    );
+  };
+  render(<Field />);
+  const sex = within(screen.getByRole('group', { name: 'Пол' }));
+  const male = sex.getByRole('radio', { name: 'Мужской' }) as HTMLInputElement;
+  const female = sex.getByRole('radio', { name: 'Женский' }) as HTMLInputElement;
+  expect(male.checked).toBe(true);
+  fireEvent.click(female);
+  expect(female.checked).toBe(true);
+  expect(male.checked).toBe(false);
+  fireEvent.click(female);
+  expect(female.checked).toBe(false);
+});
 
 it('edits patient identity and admission fields in the shared modal section', () => {
   const onChange = vi.fn();
@@ -79,7 +102,8 @@ it('blocks recipient fields until a recipient is selected, leaving selection act
   expect(group.queryByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' })).toBeNull();
   expect(group.getByLabelText('Дата рождения').matches(':disabled')).toBe(true);
   expect(group.getByRole('button', { name: 'Выбрать дату' }).matches(':disabled')).toBe(true);
-  expect(group.getByRole('button', { name: 'Пол' }).matches(':disabled')).toBe(true);
+  expect(group.getByRole('radio', { name: 'Мужской' }).matches(':disabled')).toBe(true);
+  expect(group.getByRole('radio', { name: 'Женский' }).matches(':disabled')).toBe(true);
   expect(group.getByLabelText('№ медицинской карты').matches(':disabled')).toBe(true);
   expect(group.getByLabelText('Отделение').matches(':disabled')).toBe(true);
   expect(group.getByLabelText('Диагноз').matches(':disabled')).toBe(true);

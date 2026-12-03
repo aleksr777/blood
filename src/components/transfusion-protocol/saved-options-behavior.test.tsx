@@ -35,7 +35,7 @@ const Field = ({ withFixed, initial = '' }: { withFixed: boolean; initial?: stri
 const toggle = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Показать сохранённые варианты: Показание' }));
 
-it('locks selected fixed and saved options until the blank option is selected', async () => {
+it('locks selected fixed and saved options until the custom option is selected', async () => {
   render(<Field withFixed />);
   const input = screen.getByRole('textbox', { name: 'Показание' }) as HTMLInputElement;
   toggle();
@@ -43,7 +43,7 @@ it('locks selected fixed and saved options until the blank option is selected', 
   expect(input.value).toBe('Встроенный');
   expect(input.readOnly).toBe(true);
   toggle();
-  fireEvent.click(screen.getByRole('button', { name: 'Очистить поле: Показание' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Свой вариант — очистить поле: Показание' }));
   expect(input.value).toBe('');
   expect(input.readOnly).toBe(false);
   fireEvent.change(input, { target: { value: 'Новое значение' } });
@@ -75,7 +75,9 @@ it('allows direct editing and offers list controls when there are no fixed optio
   toggle();
   expect(screen.getByRole('button', { name: 'Изменить значение' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Удалить значение' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Очистить поле: Показание' })).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Свой вариант — очистить поле: Показание' }),
+  ).toBeNull();
   expect(storage.rename).not.toHaveBeenCalled();
   expect(storage.remove).not.toHaveBeenCalled();
 });

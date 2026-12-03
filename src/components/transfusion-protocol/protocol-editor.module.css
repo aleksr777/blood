@@ -221,6 +221,20 @@
   display: block;
 }
 
+.historyCustomValue {
+  border-color: var(--ui-border);
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent-hover);
+  font-weight: 600;
+  text-align: center;
+}
+
+.historyCustomValue:hover,
+.historyCustomValue:focus-visible {
+  border-color: var(--blood-blue-hover-border);
+  background: var(--blood-blue-hover);
+}
+
 .dropdownMenuWrap .historyValue {
   overflow-wrap: anywhere;
   white-space: normal;

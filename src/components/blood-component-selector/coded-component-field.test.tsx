@@ -77,7 +77,9 @@ it('clears both code and name through the empty option before entering another c
   );
   fireEvent.click(toggle);
   fireEvent.click(
-    screen.getByRole('button', { name: 'Очистить поле: Идентификационный код (графа 6)' }),
+    screen.getByRole('button', {
+      name: 'Свой вариант — очистить поле: Идентификационный код (графа 6)',
+    }),
   );
   expect((input as HTMLInputElement).value).toBe('');
   expect(document.activeElement).toBe(input);

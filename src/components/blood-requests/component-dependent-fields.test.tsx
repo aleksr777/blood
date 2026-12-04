@@ -61,7 +61,7 @@ const RequestHarness = () => {
   );
 };
 
-it('скрывает поля заявки до выбора группы и наименования компонента крови', () => {
+it('скрывает поля заявки до выбора группы, кода и наименования компонента крови', () => {
   render(<RequestHarness />);
   expect(screen.getByRole('dialog', { name: 'Компонент крови и показания' })).toBeTruthy();
   expect(dependentFields()).toBeNull();
@@ -75,6 +75,8 @@ it('скрывает поля заявки до выбора группы и н�
   fireEvent.change(name, { target: { value: '   ' } });
   expect(dependentFields()).toBeNull();
   fireEvent.change(name, { target: { value: 'Свой компонент' } });
+  expect(dependentFields()).toBeNull();
+  fireEvent.change(name, { target: { value: 'МОЙ-1. Свой компонент' } });
   expect(dependentFields()).toBeTruthy();
   const quantity = screen.getByRole('spinbutton', {
     name: 'Количество, единиц (графа 7)',
@@ -87,7 +89,7 @@ it('скрывает поля заявки до выбора группы и н�
   fireEvent.change(quantity, { target: { value: '2' } });
   fireEvent.change(name, { target: { value: '' } });
   expect(dependentFields()).toBeNull();
-  fireEvent.change(name, { target: { value: 'Свой компонент' } });
+  fireEvent.change(name, { target: { value: 'МОЙ-1. Свой компонент' } });
   expect(
     (screen.getByRole('spinbutton', { name: 'Количество, единиц (графа 7)' }) as HTMLInputElement)
       .value,

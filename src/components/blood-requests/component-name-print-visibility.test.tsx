@@ -8,15 +8,15 @@ import { visibleDirectionComponentValues } from './direction-indications';
 
 afterEach(cleanup);
 
-it('omits request component columns until the selected group has a nonempty name', () => {
+it('omits request component columns until the selected group has a code and a name', () => {
   const values = {
     ...request,
     indicationValues: { componentGroup: 'erythrocytes' },
     requiredComponent: '',
   };
-  const form = (requiredComponent: string) => (
+  const form = (requiredComponent: string, componentCode = values.componentCode) => (
     <ComponentRequestForm
-      values={{ ...values, requiredComponent }}
+      values={{ ...values, requiredComponent, componentCode }}
       examination={{}}
       readOnly
       onEdit={() => {}}
@@ -35,6 +35,14 @@ it('omits request component columns until the selected group has a nonempty name
   }
   expect(cells()[0].textContent).toContain(request.recipientName);
   expect(values.componentCode).toBe('ЭВ-Л');
+  for (const code of ['', '   ']) {
+    rerender(form(request.requiredComponent, code));
+    expect(
+      Array.from(cells())
+        .slice(5, 10)
+        .every((cell) => cell.textContent === ''),
+    ).toBe(true);
+  }
   rerender(form(request.requiredComponent));
   expect(cells()[5].textContent).toContain('ЭВ-Л');
   expect(cells()[6].textContent).toContain('2');

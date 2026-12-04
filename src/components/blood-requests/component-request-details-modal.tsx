@@ -1,7 +1,7 @@
 import { BloodComponentSelector } from '../blood-component-selector/blood-component-selector';
 import Modal from '../modal/modal';
 import {
-  hasCompleteBloodComponentSelection,
+  hasCompleteCodedBloodComponentSelection,
   selectedBloodComponentGroup,
 } from '../../domain/blood-components';
 import type { ProtocolValues } from '../transfusion-protocol/protocol-types';
@@ -27,7 +27,11 @@ export const ComponentRequestDetailsModal = ({
   onClose,
 }: Props) => {
   const group = selectedBloodComponentGroup(values.indicationValues, values.requiredComponent);
-  const ready = hasCompleteBloodComponentSelection(group, values.requiredComponent);
+  const ready = hasCompleteCodedBloodComponentSelection(
+    group,
+    values.requiredComponent,
+    values.componentCode,
+  );
   const catalogOptions = componentCatalogForGroup(group);
   // Keep older saved requests readable even when a code is no longer selectable.
   const selectedCode = values.componentCode;

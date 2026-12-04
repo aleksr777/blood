@@ -35,6 +35,7 @@ const working = {
   sourceRecipientId: '1',
   recipientProfileSnapshot: profile,
   requiredComponent: 'Эритроцитная взвесь',
+  componentCode: 'ЭВ-Л',
   componentAbo: 'A(II)',
   componentRh: 'Rh(+)',
   quantity: '2',
@@ -174,7 +175,6 @@ it('сохраняет новые графы приложения № 17 чер�
     target: { value: '3 — Аллоиммунные антитела к эритроцитам' },
   });
   fireEvent(screen.getByRole('dialog'), new Event('cancel', { bubbles: true, cancelable: true }));
-
   fireEvent.click(screen.getByRole('button', { name: /^Сохранить$/ }));
   await waitFor(() => expect(database.saveBloodRequestRecord).toHaveBeenCalledOnce());
   const saved = vi.mocked(database.saveBloodRequestRecord).mock.calls[0][0].values;

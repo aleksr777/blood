@@ -1,6 +1,5 @@
 import { formatRecipientAge } from './recipient-demographics';
 import { SavedDocumentPage } from '../saved-document/saved-document-page';
-import { savedDocumentTitle } from '../saved-document/saved-document-title';
 import { useSavedDocumentList } from '../saved-document/saved-document-list';
 import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { readCurrentRecipient } from '../../storage/repositories/current-recipient';
@@ -193,7 +192,7 @@ export const TransfusionProtocol = () => {
       <ProtocolToolbar
         hasContent={workspace.hasContent}
         document={workspace.document}
-        documentTitle={savedDocumentTitle('protocol', workspace.values)}
+        transfusionValues={workspace.values}
         onReturnToList={savedList.returnToList}
         status={workspace.status}
         warning={workspace.reagentWarning}

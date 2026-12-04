@@ -47,7 +47,7 @@ it('orders protocols by each transfusion date and time, including the time on th
   expect(within(rows[0]).getByText('30.10.2026 18:00')).toBeDefined();
   expect(within(rows[1]).getByText('30.10.2026 09:15')).toBeDefined();
   expect(within(rows[2]).getByText('30.10.2026 Время не указано')).toBeDefined();
-  expect(within(rows[4]).getByText('Дата и время трансфузии не указаны')).toBeDefined();
+  expect(within(rows[4]).getByText('Дата не указана · 09:15')).toBeDefined();
 });
 
 it.each([

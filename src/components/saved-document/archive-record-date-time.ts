@@ -31,6 +31,19 @@ export const savedRecordDateTime = (record: SavedRecord) => {
 export const compareSavedRecords = (left: SavedRecord, right: SavedRecord) =>
   savedRecordTimestamp(right) - savedRecordTimestamp(left) || right.id - left.id;
 
+export const protocolTransfusionDateTime = (values: Record<string, string>) => {
+  const date = isIsoDate(values.transfusionDate) ? values.transfusionDate : '';
+  const time = [values.startTime, values.endTime].find((value) => isClockTime(value));
+  return {
+    value: date && time ? `${date}T${time}` : undefined,
+    label: date
+      ? `${formatDate(date)} ${time || 'Время не указано'}`
+      : time
+        ? `Дата не указана · ${time}`
+        : 'Дата и время трансфузии не указаны',
+  };
+};
+
 const protocolDateTimeKey = ({ values }: ProtocolRecord) => {
   const date = values.transfusionDate;
   if (!isIsoDate(date)) return '';

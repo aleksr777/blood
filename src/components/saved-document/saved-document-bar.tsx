@@ -1,20 +1,23 @@
 import ui from '../../styles/ui';
 import type { SavedDocumentControls } from './use-document-state';
-import { savedRecordDateTime } from './archive-record-date-time';
+import { protocolTransfusionDateTime, savedRecordDateTime } from './archive-record-date-time';
 import styles from './saved-document-bar.module.css';
 
 export const SavedDocumentBar = ({
   document,
   title,
+  transfusionValues,
   onReturnToList,
 }: {
   document: SavedDocumentControls;
   title: string;
+  transfusionValues?: Record<string, string>;
   onReturnToList?: () => void;
 }) => {
   if (!document.record) return null;
   const editing = document.mode === 'edit';
   const savedAt = savedRecordDateTime(document.record);
+  const transfusion = transfusionValues ? protocolTransfusionDateTime(transfusionValues) : null;
   return (
     <div
       className={`${ui.infoNotice} ${styles.bar}`}
@@ -22,7 +25,17 @@ export const SavedDocumentBar = ({
     >
       <div className={styles.documentInfo}>
         <strong>{title}</strong>
-        {savedAt ? (
+        {transfusion ? (
+          <span className={styles.savedAt}>
+            {transfusion.value ? (
+              <>
+                Трансфузия: <time dateTime={transfusion.value}>{transfusion.label}</time>
+              </>
+            ) : (
+              transfusion.label
+            )}
+          </span>
+        ) : savedAt ? (
           <span className={styles.savedAt}>
             Сохранено: <time dateTime={savedAt.value}>{savedAt.label}</time>
           </span>

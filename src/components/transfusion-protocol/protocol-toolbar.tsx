@@ -6,11 +6,12 @@ import { SiteNavigation } from '../site-navigation/site-navigation';
 import { WarningNotice } from '../warning-notice/warning-notice';
 import { SavedDocumentBar } from '../saved-document/saved-document-bar';
 import type { SavedDocumentControls } from '../saved-document/use-document-state';
-
+import type { ProtocolValues } from './protocol-types';
 type Props = {
   hasContent: boolean;
   document?: SavedDocumentControls;
   documentTitle?: string;
+  transfusionValues?: ProtocolValues;
   onReturnToList?: () => void;
   status: string;
   warning: string;
@@ -33,11 +34,11 @@ type Props = {
   pageCount: number;
   onPrintPage: (pageIndex: number) => void;
 };
-
 export const ProtocolToolbar = ({
   hasContent,
   document,
   documentTitle = 'Протокол трансфузии',
+  transfusionValues,
   onReturnToList,
   status,
   warning,
@@ -68,11 +69,9 @@ export const ProtocolToolbar = ({
       : '';
   const saveDisabled =
     !hasContent || document?.mode === 'view' || (document?.mode === 'edit' && !document.hasChanges);
-
   useEffect(() => {
     if (!visibleWarning) setShowHemaconWarning(false);
   }, [visibleWarning]);
-
   const runValidatedAction = (action: () => void) => {
     if (hemaconWarning) {
       setShowHemaconWarning(true);
@@ -99,6 +98,7 @@ export const ProtocolToolbar = ({
           <SavedDocumentBar
             document={document}
             title={documentTitle}
+            transfusionValues={transfusionValues}
             onReturnToList={onReturnToList}
           />
         )}

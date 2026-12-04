@@ -1,5 +1,5 @@
 import {
-  hasCompleteCodedBloodComponentSelection,
+  hasEnteredCodedBloodComponent,
   selectedBloodComponentGroup,
 } from '../../domain/blood-components';
 import type { ComponentRequestFormValues } from './component-request-form';
@@ -9,7 +9,7 @@ export const visibleRequestComponentValues = (
 ): ComponentRequestFormValues => {
   const groupValues = values.indicationValues ?? {};
   const selectedGroup = selectedBloodComponentGroup(groupValues, values.requiredComponent);
-  const selected = hasCompleteCodedBloodComponentSelection(
+  const selected = hasEnteredCodedBloodComponent(
     selectedGroup,
     values.requiredComponent,
     values.componentCode,

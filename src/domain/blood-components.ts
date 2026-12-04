@@ -37,11 +37,8 @@ export const getBloodComponentNameCategory = (group?: string) =>
 export const hasCompleteBloodComponentSelection = (group: string, name: string) =>
   BLOOD_COMPONENTS.some(({ value }) => value === group) && Boolean(name.trim());
 
-export const hasCompleteCodedBloodComponentSelection = (
-  group: string,
-  name: string,
-  code?: string,
-) => hasCompleteBloodComponentSelection(group, name) && Boolean(code?.trim());
+export const hasEnteredCodedBloodComponent = (group: string, name: string, code?: string) =>
+  BLOOD_COMPONENTS.some(({ value }) => value === group) && Boolean(name.trim() || code?.trim());
 
 export const inferBloodComponentGroup = (name = '') => {
   const normalized = name.trim().toLocaleLowerCase('ru-RU');

@@ -88,3 +88,21 @@ it('projects eligible history for a read-only form without changing its saved va
   );
   expect(values.previousTransfusions).toContain('Поздняя запись');
 });
+
+it('upgrades accepted date-only lines to timed entries without adding later duplicates', () => {
+  const legacy = '01.12.2026 — Эритроциты, 320 мл';
+  const early = '01.12.2026 07:15–08:00 — Эритроциты, 320 мл';
+  const late = '01.12.2026 09:30–10:00 — Эритроциты, 320 мл';
+  const original: ProtocolValues = {
+    previousTransfusionsAutoText: `${legacy}\n${legacy}`,
+    previousTransfusions: `${legacy}\n${legacy}\n\nРучной текст`,
+  };
+  const hidden = { ...original, ...reconcilePreviousTransfusionText(original, early) };
+  expect(hidden.previousTransfusionsAutoText).toBe(early);
+  expect(hidden.previousTransfusions).toBe(`${early}\n\nРучной текст`);
+  expect(hidden.previousTransfusionsAutoSourceText).toBe(`${legacy}\n${legacy}`);
+
+  const restored = reconcilePreviousTransfusionText(hidden, `${late}\n${early}`);
+  expect(restored.previousTransfusionsAutoText).toBe(`${late}\n${early}`);
+  expect(restored.previousTransfusions).toBe(`${late}\n${early}\n\nРучной текст`);
+});

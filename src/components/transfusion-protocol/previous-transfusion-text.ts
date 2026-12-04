@@ -31,6 +31,13 @@ export const availablePreviousTransfusionSuggestion = (
       ? suggestion.trim()
       : '';
 
+const legacyTransfusionLine = (line: string) => {
+  const divider = line.indexOf(' — ');
+  return divider > 0 && /^\d{2}\.\d{2}\.\d{4}(?:\s|$)/u.test(line)
+    ? `${line.slice(0, 10)}${line.slice(divider)}`
+    : line;
+};
+
 export const reconcilePreviousTransfusionText = (
   values: ProtocolValues,
   eligible: string,
@@ -43,17 +50,15 @@ export const reconcilePreviousTransfusionText = (
   // An edited legacy block is manual text and must not be rewritten.
   if (values.previousTransfusionsAutoText?.trim() && !generated) return {};
 
-  const eligibleLines = new Map<string, number>();
-  for (const line of eligible.split('\n')) {
-    eligibleLines.set(line, (eligibleLines.get(line) ?? 0) + 1);
-  }
+  const eligibleLines = eligible ? eligible.split('\n') : [];
   const visible = source
     .split('\n')
-    .filter((line) => {
-      const count = eligibleLines.get(line) ?? 0;
-      if (!count) return false;
-      eligibleLines.set(line, count - 1);
-      return true;
+    .flatMap((line) => {
+      let index = eligibleLines.indexOf(line);
+      if (index < 0 && /^\d{2}\.\d{2}\.\d{4} — /u.test(line)) {
+        index = eligibleLines.findIndex((candidate) => legacyTransfusionLine(candidate) === line);
+      }
+      return index < 0 ? [] : eligibleLines.splice(index, 1);
     })
     .join('\n');
   const combined = combinePreviousTransfusionText(visible, manual);

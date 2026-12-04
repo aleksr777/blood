@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { RecipientHistoryModal } from './recipient-history-modal';
+import { formatHistoryValue } from './recipient-history-model';
 import type { ProtocolValues } from './protocol-types';
 
 vi.mock('../modal/modal', () => ({
@@ -14,7 +15,7 @@ vi.mock('../modal/modal', () => ({
   ),
 }));
 afterEach(cleanup);
-const suggestion = '24.10.2026 — Отмытые эритроциты, 250 мл';
+const suggestion = '24.10.2026 10:00–11:00 — Отмытые эритроциты, 250 мл';
 const label = 'Трансфузии компонентов крови в анамнезе';
 const manual = () => screen.getByRole('textbox', { name: label }) as HTMLTextAreaElement;
 const inserted = () =>
@@ -64,6 +65,7 @@ it('declines for this opening only, without changing history', () => {
 
 it('protects inserted history at the top and keeps manual additions separate across reopening', () => {
   render(<Harness />);
+  expect(screen.getByLabelText('Предварительный просмотр').textContent).toBe(suggestion);
   click('Внести');
   expect(screen.queryByRole('button', { name: 'Не вносить' })).toBeNull();
   expect(inserted().getAttribute('aria-readonly')).toBe('true');
@@ -71,12 +73,14 @@ it('protects inserted history at the top and keeps manual additions separate acr
   expect(manual().value).toBe('Ручной анамнез');
   fireEvent.change(manual(), { target: { value: 'Дополненный ручной анамнез' } });
   expect(values().previousTransfusions).toBe(`${suggestion}\n\nДополненный ручной анамнез`);
+  expect(formatHistoryValue(values(), 'previousTransfusionsStatus', 'previousTransfusions')).toBe(
+    `${suggestion}\nДополненный ручной анамнез`,
+  );
   reopen();
   expect(screen.queryByRole('button', { name: 'Внести' })).toBeNull();
   expect(inserted().textContent).toBe(suggestion);
   expect(manual().value).toBe('Дополненный ручной анамнез');
 });
-
 it('removes only the inserted block, immediately offers it again and never duplicates it', () => {
   render(<Harness />);
   click('Внести');

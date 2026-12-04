@@ -74,7 +74,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('switches to the chosen recipient and closes the list only after success', async () => {
+it('switches recipients without closing the list and updates its current marker', async () => {
   const onClose = vi.fn();
   const onUseRecipient = vi.fn(async (chosen: RecipientRecord) => {
     await switchCurrentRecipient(chosen);
@@ -84,10 +84,18 @@ it('switches to the chosen recipient and closes the list only after success', as
 
   fireEvent.click(await screen.findByRole('button', { name: /Пациент 2.*Протоколов/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Выбрать' }));
-  await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Отменить выбор' })).toBeTruthy());
   expect(onUseRecipient).toHaveBeenCalledWith(expect.objectContaining({ id: 2 }));
   expect(readCurrentRecipient()?.id).toBe(2);
+  expect(onClose).not.toHaveBeenCalled();
+  expect(screen.getByRole('dialog', { name: 'Реципиенты' })).toBeTruthy();
   expect(window.localStorage.getItem('blood:recipient-protocol-draft:1')).toContain('123456');
+
+  fireEvent.click(screen.getByRole('button', { name: /Пациент 1.*Протоколов/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Выбрать' }));
+  await waitFor(() => expect(readCurrentRecipient()?.id).toBe(1));
+  expect(screen.getByRole('button', { name: 'Отменить выбор' })).toBeTruthy();
+  expect(onClose).not.toHaveBeenCalled();
 });
 
 it('keeps the existing recipient and list open when switching is rejected', async () => {

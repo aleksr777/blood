@@ -20,3 +20,21 @@ it('does not create a duplicate form just because a history suggestion is rememb
     getFormContentKey(original),
   );
 });
+
+it('ignores remembered component names and codes when comparing form content', () => {
+  const original = {
+    componentGroup: 'plasma-cryo',
+    indicationValues: { componentGroup: 'plasma-cryo' },
+  };
+  expect(
+    getFormContentKey({
+      ...original,
+      componentNamesByGroup: '{"erythrocytes":"Эритроциты"}',
+      indicationValues: {
+        ...original.indicationValues,
+        componentNamesByGroup: '{"plasma-cryo":"Плазма"}',
+        componentCodesByGroup: '{"plasma-cryo":"СЗП"}',
+      },
+    }),
+  ).toBe(getFormContentKey(original));
+});

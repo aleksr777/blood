@@ -69,6 +69,7 @@ it('clears only excessive counts when the pregnancy count is decreased', () => {
   expect(onChange).toHaveBeenLastCalledWith({
     recipientPregnanciesCount: '4',
     recipientBirthsCount: 'Не известно',
+    recipientBirthsCountQuantity: '5',
     recipientHemolyticDiseaseNewbornHistory: 'Не известно',
   });
   expect(countRadio('Количество родов', 'Не известно').checked).toBe(true);
@@ -82,7 +83,9 @@ it('clears only excessive counts when the pregnancy count is decreased', () => {
   expect(onChange).toHaveBeenLastCalledWith({
     recipientPregnanciesCount: '1',
     recipientBirthsCount: 'Не известно',
+    recipientBirthsCountQuantity: '4',
     recipientSpontaneousAbortionsCount: 'Не известно',
+    recipientSpontaneousAbortionsCountQuantity: '4',
   });
   for (const label of ['Количество родов', 'Самопроизвольные аборты в анамнезе']) {
     expect(countRadio(label, 'Не известно').checked).toBe(true);

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { listProtocolRecords, type ProtocolRecord } from '../../storage/repositories/recipients';
 import { transfusionOrderKey } from '../../domain/date-time';
 import Modal from '../modal/modal';
+import { useRegistrationTableSelection } from './use-registration-table-selection';
 import { LoadingIndicator } from '../loading-indicator/loading-indicator';
 import { TransfusionRecordSummary } from '../transfusion-record-summary/transfusion-record-summary';
 import {
@@ -13,7 +14,6 @@ import {
 } from './registration-transfusion-table';
 import styles from './registration-transfusions-modal.module.css';
 import type { ProtocolValues } from '../transfusion-protocol/protocol-types';
-
 const MAX_ROWS = 14;
 type Props = {
   recipientId: number | null;
@@ -21,10 +21,8 @@ type Props = {
   onApply: (values: ProtocolValues) => void;
   onClose: () => void;
 };
-
 const formatTime = (record: ProtocolRecord) =>
   record.values.startTime || record.values.endTime || '';
-
 const compareRecords = (left: ProtocolRecord, right: ProtocolRecord) =>
   transfusionOrderKey(left.values.transfusionDate, formatTime(left)).localeCompare(
     transfusionOrderKey(right.values.transfusionDate, formatTime(right)),
@@ -33,8 +31,10 @@ const compareRecords = (left: ProtocolRecord, right: ProtocolRecord) =>
 export const RegistrationTransfusionsModal = ({ recipientId, values, onApply, onClose }: Props) => {
   const initialRows = useMemo(() => parseRegistrationTransfusionRows(values), [values]);
   const [records, setRecords] = useState<ProtocolRecord[]>([]);
-  const [selectedIds, setSelectedIds] = useState(
-    () => new Set(initialRows.map(({ protocolId }) => protocolId)),
+  const { selectedIds, setSelectedIds, close } = useRegistrationTableSelection(
+    recipientId,
+    initialRows,
+    onClose,
   );
   const [loading, setLoading] = useState(Boolean(recipientId));
   const [loadFailed, setLoadFailed] = useState(false);
@@ -99,7 +99,7 @@ export const RegistrationTransfusionsModal = ({ recipientId, values, onApply, on
     onApply({
       [REGISTRATION_TRANSFUSION_ROWS_FIELD]: serializeRegistrationTransfusionRows(rows),
     });
-    onClose();
+    close();
   };
 
   const emptyText = loadFailed
@@ -107,7 +107,7 @@ export const RegistrationTransfusionsModal = ({ recipientId, values, onApply, on
     : 'Сохранённых протоколов трансфузий нет.';
 
   return (
-    <Modal title="Трансфузии для листа регистрации" onClose={onClose} className={styles.modal}>
+    <Modal title="Трансфузии для листа регистрации" onClose={close} className={styles.modal}>
       <div className={styles.root}>
         {!recipientId ? (
           <div className={styles.empty}>Сначала выберите текущего реципиента.</div>
@@ -151,7 +151,7 @@ export const RegistrationTransfusionsModal = ({ recipientId, values, onApply, on
             </div>
 
             <div className={styles.actions}>
-              <button type="button" className={styles.cancelButton} onClick={onClose}>
+              <button type="button" className={styles.cancelButton} onClick={close}>
                 Отмена
               </button>
               <button

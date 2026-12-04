@@ -1,4 +1,5 @@
 import { TRANSFUSABLE_COMPONENTS } from './transfusable-components';
+import { rememberedComponentValue } from './component-memory';
 
 export const BLOOD_COMPONENTS = [
   {
@@ -33,6 +34,15 @@ export const BLOOD_COMPONENTS = [
 export const getBloodComponentNameCategory = (group?: string) =>
   BLOOD_COMPONENTS.some(({ value }) => value === group) ? `componentName:${group}` : null;
 
+export const hasCompleteBloodComponentSelection = (group: string, name: string) =>
+  BLOOD_COMPONENTS.some(({ value }) => value === group) && Boolean(name.trim());
+
+export const hasCompleteCodedBloodComponentSelection = (
+  group: string,
+  name: string,
+  code?: string,
+) => hasCompleteBloodComponentSelection(group, name) && Boolean(code?.trim());
+
 export const inferBloodComponentGroup = (name = '') => {
   const normalized = name.trim().toLocaleLowerCase('ru-RU');
   if (normalized.includes('эритроц') || normalized.includes('эритромас')) return 'erythrocytes';
@@ -57,15 +67,36 @@ export const selectedBloodComponentGroup = (
 };
 
 export const componentGroupChanges = (
-  values: { componentGroup?: string; indicationComponent?: string; componentName?: string },
+  values: {
+    componentGroup?: string;
+    indicationComponent?: string;
+    componentName?: string;
+    componentNamesByGroup?: string;
+  },
   group: string,
   name: string,
-) => ({
-  componentGroup: group,
-  indicationComponent: group,
-  componentName: name,
-  lastSelectedComponentGroup: group || selectedBloodComponentGroup(values, values.componentName),
-});
+) => {
+  const currentGroup = selectedBloodComponentGroup(values, values.componentName);
+  const { value, memory } = rememberedComponentValue({
+    memory: values.componentNamesByGroup,
+    currentGroup,
+    nextGroup: group,
+    currentValue: values.componentName ?? '',
+    editedValue: name,
+  });
+  return {
+    componentGroup: group,
+    indicationComponent: group,
+    componentName: value,
+    componentNamesByGroup: memory,
+    lastSelectedComponentGroup: group || currentGroup,
+  };
+};
 
 export const visibleProtocolComponentValues = <T extends Record<string, string>>(values: T): T =>
-  selectedBloodComponentGroup(values, values.componentName) ? values : ({} as T);
+  hasCompleteBloodComponentSelection(
+    selectedBloodComponentGroup(values, values.componentName),
+    values.componentName ?? '',
+  )
+    ? values
+    : ({} as T);

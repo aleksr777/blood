@@ -25,6 +25,7 @@ const donorComponentConfig: ProtocolBlockConfig = {
         (field) => [field.name, field] as const,
       ),
     ).values(),
+    { name: 'componentNamesByGroup', label: 'componentNamesByGroup' },
   ],
 };
 

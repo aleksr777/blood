@@ -9,6 +9,7 @@ import {
 it('clears the entire hemacon while retaining all other protocol sections', () => {
   const hemacon = {
     componentName: 'Эритроцитная взвесь',
+    componentNamesByGroup: '{"erythrocytes":"Эритроцитная взвесь"}',
     collectionOrganization: 'Станция крови',
     componentUnitNumber: '76102200045636',
     amountMl: '250',
@@ -63,7 +64,6 @@ it('clears the entire hemacon while retaining all other protocol sections', () =
   });
   expect(original).toEqual({ ...other, ...hemacon });
 });
-
 it('clears only the registration table', () => {
   const draft = {
     recipientId: '1',

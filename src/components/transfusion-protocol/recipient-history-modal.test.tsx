@@ -79,6 +79,7 @@ it.each(['protocol', 'direction'])(
       previousTransfusions:
         '24.10.2026 — Отмытые эритроциты, 250 мл\n\nЭритроцитная взвесь в 2020 году',
       previousTransfusionsAutoText: '24.10.2026 — Отмытые эритроциты, 250 мл',
+      previousTransfusionsAutoSourceText: '24.10.2026 — Отмытые эритроциты, 250 мл',
       previousTransfusionsSuggestedText: '24.10.2026 — Отмытые эритроциты, 250 мл',
     });
   },

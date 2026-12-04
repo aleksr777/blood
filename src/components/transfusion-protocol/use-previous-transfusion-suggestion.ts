@@ -3,43 +3,36 @@ import { listProtocolRecords } from '../../storage/repositories/recipients';
 import { normalizeComponentUnitNumber } from '../../domain/protocol-hemacon';
 import {
   buildPreviousTransfusionHistory,
-  getLocalDateKey,
   getNextPreviousTransfusionEligibilityTime,
 } from './previous-transfusion-history';
 
 type Options = {
   recipientId?: string;
-  savedDocument: boolean;
   recordId?: number | null;
-  transfusionDate?: string;
+  asOf?: string;
   componentUnitNumber?: string;
   refreshVersion?: number;
 };
 
 export const usePreviousTransfusionSuggestion = ({
   recipientId,
-  savedDocument,
   recordId = null,
-  transfusionDate,
+  asOf,
   componentUnitNumber,
   refreshVersion = 0,
 }: Options) => {
   const [refreshToken, setRefreshToken] = useState(0);
-  const [result, setResult] = useState({ key: '', text: '' });
+  const [result, setResult] = useState({ key: '', text: '', failed: false });
   const key = JSON.stringify([
     recipientId,
-    savedDocument,
     recordId,
-    transfusionDate,
+    asOf,
     componentUnitNumber,
     refreshVersion,
+    refreshToken,
   ]);
   const id = Number(recipientId);
-  const available =
-    !savedDocument &&
-    Number.isFinite(id) &&
-    id > 0 &&
-    (recordId === null || !transfusionDate || transfusionDate === getLocalDateKey());
+  const available = Number.isFinite(id) && id > 0;
 
   useEffect(() => {
     if (!available) return;
@@ -56,25 +49,32 @@ export const usePreviousTransfusionSuggestion = ({
             (!number || normalizeComponentUnitNumber(record.values.componentUnitNumber) !== number),
         );
         const now = new Date();
-        setResult({ key, text: buildPreviousTransfusionHistory(previous, now) });
-        const eligibleAt = getNextPreviousTransfusionEligibilityTime(previous, now);
+        setResult({
+          key,
+          text: buildPreviousTransfusionHistory(previous, asOf, now),
+          failed: false,
+        });
+        const eligibleAt = asOf ? null : getNextPreviousTransfusionEligibilityTime(previous, now);
         if (eligibleAt !== null) {
           timer = window.setTimeout(
             () => setRefreshToken((value) => value + 1),
-            Math.min(Math.max(0, eligibleAt - Date.now() + 1000), 2_147_483_647),
+            Math.min(Math.max(0, eligibleAt - Date.now() + 1), 2_147_483_647),
           );
         }
       })
       .catch((error: unknown) => {
         if (!active) return;
-        setResult({ key, text: '' });
+        setResult({ key, text: '', failed: true });
         console.error('Не удалось сформировать предложение по предыдущим трансфузиям:', error);
       });
     return () => {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [available, id, recordId, componentUnitNumber, key, refreshToken]);
+  }, [available, id, recordId, componentUnitNumber, asOf, key]);
 
-  return available && result.key === key ? result.text : '';
+  return {
+    text: available && result.key === key ? result.text : '',
+    ready: available && result.key === key && !result.failed,
+  };
 };

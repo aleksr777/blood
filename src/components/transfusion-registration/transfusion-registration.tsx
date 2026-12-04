@@ -4,7 +4,6 @@ import { SavedDocumentPage } from '../saved-document/saved-document-page';
 import { hasDocumentContent } from '../../domain/document-content';
 import { printPageLabel } from '../../domain/print-page-label';
 import { savedDocumentTitle } from '../saved-document/saved-document-title';
-import { useSavedDocumentList } from '../saved-document/saved-document-list';
 import ui from '../../styles/ui';
 import { useEffect, useState } from 'react';
 import {
@@ -27,7 +26,7 @@ import {
   type RecipientRecord,
   type RegistrationRecord,
 } from '../../storage/repositories/recipients';
-import { useDocumentState, type SavedDocumentMode } from '../saved-document/use-document-state';
+import type { SavedDocumentMode } from '../saved-document/use-document-state';
 import { usePendingSavedDocument } from '../saved-document/saved-document-navigation';
 import { SavedDocumentBar } from '../saved-document/saved-document-bar';
 import { clearRegistrationTable } from '../saved-document/working-form-cleanup';
@@ -39,8 +38,10 @@ import { RegistrationPatientDetailsModal } from './registration-patient-details-
 import { registrationRecipientAge } from './registration-recipient-age';
 import * as registrationTable from './registration-transfusion-table';
 import { RegistrationTransfusionsModal } from './registration-transfusions-modal';
+import { useRegistrationWindowState } from './use-registration-window-state';
+import { useRegistrationDocument } from './use-registration-document';
 export const TransfusionRegistration = () => {
-  const documentState = useDocumentState<ProtocolValues>(() => ({}), clearRegistrationTable);
+  const documentState = useRegistrationDocument();
   const {
     values,
     setValues,
@@ -50,22 +51,22 @@ export const TransfusionRegistration = () => {
   } = documentState;
   const [recordId, setRecordId] = useState<number | null>(null);
   const [draftLoaded, setDraftLoaded] = useState(false);
-  const [registryOpen, setRegistryOpen] = useState(false);
-  const [returnToPatientDetails, setReturnToPatientDetails] = useState(false);
-  const savedList = useSavedDocumentList({
-    kind: 'registration',
-    record: documentState.record,
-    open: registryOpen,
-    onOpen: () => setRegistryOpen(true),
-  });
+  const {
+    savedList,
+    registryOpen,
+    setRegistryOpen,
+    returnToPatientDetails,
+    setReturnToPatientDetails,
+    patientDetailsOpen,
+    setPatientDetailsOpen,
+    tableEditorOpen,
+    setTableEditorOpen,
+  } = useRegistrationWindowState(documentState.record);
   const [registryRecipientId, setRegistryRecipientId] = useState<number | null>(null);
-  const [patientDetailsOpen, setPatientDetailsOpen] = useState(false);
-  const [tableEditorOpen, setTableEditorOpen] = useState(false);
   const [status, setStatus] = useState('');
   const currentRecipientId = Number(values.recipientId);
   const currentRecipientAvailable = Number.isFinite(currentRecipientId) && currentRecipientId > 0;
   const storedCurrentRecipient = readCurrentRecipient();
-  const recipientBirthDate = formatDate(values.recipientBirthDate);
   const savedAt = documentState.record?.createdAt ?? documentState.record?.updatedAt;
   const savedDate = savedAt ? new Date(savedAt).toISOString().slice(0, 10) : undefined;
   const recipientAge = registrationRecipientAge(values, Boolean(documentState.active), savedDate);
@@ -297,7 +298,6 @@ export const TransfusionRegistration = () => {
     if (editingSavedRecord) {
       setRecordId(null);
     }
-
     const merged = { ...values, ...nextValues };
     setValues(merged);
 
@@ -457,7 +457,7 @@ export const TransfusionRegistration = () => {
               <span className="registration-meta-group">
                 <span>Дата рождения:</span>
                 <RuledText truncate className="registration-blank registration-blank--date">
-                  {recipientBirthDate}
+                  {formatDate(values.recipientBirthDate)}
                 </RuledText>
               </span>
               <span className="registration-meta-group">

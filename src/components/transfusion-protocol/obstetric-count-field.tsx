@@ -9,14 +9,23 @@ type Props = {
   name: string;
   label: string;
   value: string;
+  rememberedCount?: string;
   maximum: number;
-  onChange: (value: string) => void;
+  onChange: (value: string, rememberedCount?: string) => void;
 };
 
-export const ObstetricCountField = ({ name, label, value, maximum, onChange }: Props) => {
+export const ObstetricCountField = ({
+  name,
+  label,
+  value,
+  rememberedCount = '',
+  maximum,
+  onChange,
+}: Props) => {
   const [editingCount, setEditingCount] = useState(false);
   const selected = obstetricCountLabel(value);
   const hasCount = /^\d+$/.test(value) && Number(value) > 0;
+  const preservedCount = hasCount ? value : rememberedCount;
   const countSelected = hasCount || editingCount;
   const countUnit = hasCount ? obstetricCountForm(name, value) : '';
 
@@ -26,7 +35,7 @@ export const ObstetricCountField = ({ name, label, value, maximum, onChange }: P
 
   const select = (next: string) => {
     setEditingCount(false);
-    onChange(next);
+    onChange(next, preservedCount || undefined);
   };
 
   return (
@@ -52,8 +61,14 @@ export const ObstetricCountField = ({ name, label, value, maximum, onChange }: P
             name={name}
             checked={countSelected}
             onChange={(checked) => {
-              setEditingCount(checked);
-              if (!checked || !hasCount) onChange('');
+              if (!checked) {
+                select('');
+              } else if (/^[1-9]\d*$/.test(preservedCount) && Number(preservedCount) <= maximum) {
+                select(preservedCount);
+              } else {
+                setEditingCount(true);
+                onChange('');
+              }
             }}
           >
             Было:
@@ -67,7 +82,7 @@ export const ObstetricCountField = ({ name, label, value, maximum, onChange }: P
             max={maximum}
             step={1}
             disabled={!countSelected}
-            value={hasCount ? value : ''}
+            value={editingCount && !hasCount ? '' : preservedCount}
             onKeyDown={(event) => {
               if (
                 !event.ctrlKey &&
@@ -80,7 +95,7 @@ export const ObstetricCountField = ({ name, label, value, maximum, onChange }: P
               const next = event.target.value;
               if (next === '') {
                 setEditingCount(true);
-                onChange('');
+                onChange('', '');
               } else if (/^[1-9]\d?$/.test(next) && Number(next) <= maximum) {
                 onChange(next);
               }

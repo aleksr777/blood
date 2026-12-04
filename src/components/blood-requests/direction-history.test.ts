@@ -71,3 +71,19 @@ it('keeps a removed generated block cleared without overriding shared manual his
     }),
   ).toEqual({ previousTransfusionsAutoText: '' });
 });
+
+it('retains a temporarily hidden generated block in the direction draft', () => {
+  expect(
+    generatedDirectionHistory({
+      previousTransfusionsAutoText: '',
+      previousTransfusionsAutoSourceText: 'Поздняя трансфузия',
+      previousTransfusionsStatus: 'had',
+      previousTransfusions: 'Ручная запись',
+    }),
+  ).toEqual({
+    previousTransfusionsAutoText: '',
+    previousTransfusionsAutoSourceText: 'Поздняя трансфузия',
+    previousTransfusionsStatus: 'had',
+    previousTransfusions: 'Ручная запись',
+  });
+});

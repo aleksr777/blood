@@ -1,5 +1,6 @@
 .root {
   composes: ui-stack ui-full-width-stack from global;
+  gap: 0;
 }
 
 .statusGroup {

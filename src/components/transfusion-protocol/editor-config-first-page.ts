@@ -1,5 +1,5 @@
 import type { ProtocolBlockConfig } from './protocol-types';
-import { obstetricHistoryFields } from './obstetric-history-config';
+import { obstetricCountQuantityFields, obstetricHistoryFields } from './obstetric-history-config';
 import {
   LEGACY_PLATELET_INDICATION_OPTIONS,
   PLATELET_INDICATION_OPTIONS,
@@ -114,6 +114,7 @@ export const firstPageBlockConfigs: ProtocolBlockConfig[] = [
       { name: 'recipientSex', label: 'Пол' },
       { name: 'recipientObstetricHistoryStatus', label: 'Акушерский анамнез' },
       ...obstetricHistoryFields,
+      ...obstetricCountQuantityFields,
       { name: 'previousTransfusionsStatus', label: 'previousTransfusionsStatus' },
       { name: 'previousTransfusionsAutoText', label: 'previousTransfusionsAutoText' },
       { name: 'previousTransfusionsSuggestedText', label: 'previousTransfusionsSuggestedText' },

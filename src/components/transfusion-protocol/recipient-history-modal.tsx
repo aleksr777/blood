@@ -7,6 +7,7 @@ type Props = {
   values: ProtocolValues;
   savedDocument?: boolean;
   previousTransfusionSuggestion?: string;
+  previousTransfusionSuggestionReady?: boolean;
   onChange: (values: ProtocolValues) => void | Promise<void>;
   onClose: () => void;
 };
@@ -15,6 +16,7 @@ export const RecipientHistoryModal = ({
   values,
   savedDocument = false,
   previousTransfusionSuggestion,
+  previousTransfusionSuggestionReady,
   onChange,
   onClose,
 }: Props) => (
@@ -23,7 +25,12 @@ export const RecipientHistoryModal = ({
       <RecipientHistorySection
         values={values}
         applyDefaults={!savedDocument}
-        previousTransfusionSuggestion={savedDocument ? '' : previousTransfusionSuggestion}
+        previousTransfusionSuggestion={
+          savedDocument && previousTransfusionSuggestionReady === undefined
+            ? ''
+            : previousTransfusionSuggestion
+        }
+        previousTransfusionSuggestionReady={previousTransfusionSuggestionReady}
         onChange={(changes) => void onChange(changes)}
         showTitle={false}
       />

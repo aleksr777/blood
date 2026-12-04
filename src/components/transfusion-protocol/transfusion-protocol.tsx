@@ -240,7 +240,7 @@ export const TransfusionProtocol = () => {
         onMouseLeave={clearHoveredBlock}
       >
         <FirstPage
-          values={workspace.values}
+          values={workspace.displayValues}
           onOpenBlock={(block) => !workspace.document.readOnly && workspace.setActiveBlock(block)}
           chunkIds={pages[0] ?? []}
         />
@@ -248,13 +248,12 @@ export const TransfusionProtocol = () => {
           <ContinuationPage
             key={index + 2}
             pageNumber={index + 2}
-            values={workspace.values}
+            values={workspace.displayValues}
             onOpenBlock={(block) => !workspace.document.readOnly && workspace.setActiveBlock(block)}
             chunkIds={chunkIds}
           />
         ))}
       </div>
-
       {workspace.activeBlock && !workspace.document.readOnly && (
         <ProtocolEditorModal
           key={workspace.activeBlock}
@@ -267,7 +266,8 @@ export const TransfusionProtocol = () => {
           onDismissBloodGroupWarning={workspace.dismissBloodGroupWarning}
           componentUnitNumberWarning={workspace.componentUnitNumberWarning}
           onDismissComponentUnitNumberWarning={workspace.dismissComponentUnitNumberWarning}
-          previousTransfusionSuggestion={workspace.previousTransfusionSuggestion}
+          previousTransfusionSuggestion={workspace.previousTransfusionSuggestion.text}
+          previousTransfusionSuggestionReady={workspace.previousTransfusionSuggestion.ready}
           persistReusableOptions={workspace.recordId === null}
           onOpenRecipients={() => {
             setReturnBlock(workspace.activeBlock);

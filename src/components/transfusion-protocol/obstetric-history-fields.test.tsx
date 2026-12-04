@@ -16,7 +16,7 @@ const stored = {
   recipientHemolyticDiseaseNewbornHistory: 'Да',
 };
 
-it('clears excessive counts at zero pregnancies and re-enables fields for a positive count', () => {
+it('hides excessive counts at zero pregnancies and re-enables fields for a positive count', () => {
   const onChange = vi.fn();
   const History = () => {
     const [values, setValues] = useState<ProtocolValues>(stored);
@@ -43,8 +43,11 @@ it('clears excessive counts at zero pregnancies and re-enables fields for a posi
   chooseCount('Количество беременностей', 'Не было');
   expect(onChange).toHaveBeenLastCalledWith({
     recipientPregnanciesCount: '0',
+    recipientPregnanciesCountQuantity: '2',
     recipientBirthsCount: 'Не известно',
+    recipientBirthsCountQuantity: '1',
     recipientSpontaneousAbortionsCount: 'Не известно',
+    recipientSpontaneousAbortionsCountQuantity: '1',
     recipientHemolyticDiseaseNewbornHistory: 'Не известно',
   });
   expect(countRadio('Количество беременностей', 'Не было').matches(':disabled')).toBe(false);

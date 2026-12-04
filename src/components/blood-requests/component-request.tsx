@@ -40,6 +40,7 @@ import { RequestEditorModal, type RequestEditorField } from './request-editor-mo
 import { restoreRequestDateTime } from './component-request-447n';
 import { sanitizeDoseQuantity } from './dose-quantity';
 import { restoreRequestDraft } from './request-draft-values';
+import { useRequestWindowState } from './use-request-window-state';
 import {
   readSavedRequestRecordId,
   REQUEST_AUTO_FIELDS,
@@ -235,6 +236,7 @@ export const ComponentRequest = () => {
   const documentState = useDocumentState<DirectionDraft>(
     () => (initialStored.id === null ? initialStored.draft : emptyDraft()),
     cleanComponentRequestDraft,
+    'blood:ui:component-request:saved',
   );
   const {
     values: draft,
@@ -243,12 +245,22 @@ export const ComponentRequest = () => {
     isActive: hasSavedDocument,
   } = documentState;
   const hasContent = hasDocumentContent('component-request', draft);
-  const [editor, setEditorState] = useState<Editor>(null);
+  const {
+    editor,
+    setEditor: setEditorState,
+    registryOpen,
+    setRegistryOpen,
+    returnToRecipientEditor,
+    setReturnToRecipientEditor,
+  } = useRequestWindowState<Exclude<Editor, null>>('component-request', [
+    'organization',
+    'component',
+    'recipient',
+    'footer',
+  ]);
   const setEditor = (next: Editor) => {
     if (next === null || !documentState.isReadOnly()) setEditorState(next);
   };
-  const [registryOpen, setRegistryOpen] = useState(false);
-  const [returnToRecipientEditor, setReturnToRecipientEditor] = useState(false);
   const savedList = useSavedDocumentList({
     kind: 'component-request',
     record: documentState.record,
@@ -267,12 +279,16 @@ export const ComponentRequest = () => {
 
   useEffect(() => {
     if (initialStored.id === null) return;
+    if (hasSavedDocument()) {
+      window.localStorage.removeItem(SAVED_RECORD_ID_STORAGE_KEY);
+      return;
+    }
     openSavedDocument(
       { id: initialStored.id, recipientId: Number(initialStored.draft.sourceRecipientId) },
       initialStored.draft,
     );
     window.localStorage.removeItem(SAVED_RECORD_ID_STORAGE_KEY);
-  }, [initialStored, openSavedDocument]);
+  }, [initialStored, openSavedDocument, hasSavedDocument]);
 
   usePendingSavedDocument('component-request', (record, mode) => {
     void openSavedRequest(record, mode);

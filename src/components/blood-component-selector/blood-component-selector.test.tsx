@@ -97,7 +97,6 @@ it('offers platelet names without leaking the previous group presets', async () 
   expect(nameInput().value).toBe(plateletName);
   await waitFor(() => expect(loadSavedOptions).toHaveBeenCalledWith('componentName:platelets'));
 });
-
 it('allows deselection of a group inferred from a legacy component name', async () => {
   const onLocalChange = vi.fn();
   const onIndicationsChange = vi.fn();
@@ -118,6 +117,7 @@ it('allows deselection of a group inferred from a legacy component name', async 
   expect(onIndicationsChange).toHaveBeenCalledWith({
     componentGroup: '',
     indicationComponent: '',
+    componentNamesByGroup: '{"erythrocytes":"Отмытые эритроциты"}',
     lastSelectedComponentGroup: 'erythrocytes',
   });
   await waitFor(() => expect(loadSavedOptions).toHaveBeenCalledWith('componentName:erythrocytes'));

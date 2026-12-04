@@ -1,24 +1,8 @@
 import { useState } from 'react';
 import { DatePickerDays } from './date-picker-days';
+import { months, yearPageStart, yearsPerPage } from './date-picker-navigation';
 import { dateParts, formatDateInput } from './temporal-value';
 import styles from './date-picker.module.css';
-
-const months = [
-  'Январь',
-  'Февраль',
-  'Март',
-  'Апрель',
-  'Май',
-  'Июнь',
-  'Июль',
-  'Август',
-  'Сентябрь',
-  'Октябрь',
-  'Ноябрь',
-  'Декабрь',
-];
-const yearsPerPage = 20;
-const yearPageStart = (year: number) => Math.floor((year - 1) / yearsPerPage) * yearsPerPage + 1;
 
 export const DatePickerPanel = ({
   value,

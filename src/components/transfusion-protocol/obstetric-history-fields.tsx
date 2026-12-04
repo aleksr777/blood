@@ -47,15 +47,18 @@ export const ObstetricHistoryFields = ({ values, onChange, applyDefaults = true 
     if (Object.keys(defaults).length) onChange(defaults);
   }, [applyDefaults, values, onChange]);
 
-  const changeValue = (name: string, value: string) => {
+  const changeValue = (name: string, value: string, rememberedCount?: string) => {
     const changes: ProtocolValues =
       values.recipientObstetricHistoryStatus === 'unknown'
         ? { ...editableValues, recipientObstetricHistoryStatus: 'known', [name]: value }
         : { [name]: value };
+    if (rememberedCount !== undefined) changes[`${name}Quantity`] = rememberedCount;
     if (name === 'recipientPregnanciesCount' && /^\d+$/.test(value)) {
       for (const dependent of DEPENDENT_COUNTS) {
-        if (Number(displayedValues[dependent]) > Number(value))
+        if (Number(displayedValues[dependent]) > Number(value)) {
           changes[dependent] = OBSTETRIC_UNKNOWN;
+          changes[`${dependent}Quantity`] = displayedValues[dependent];
+        }
       }
     }
     if (
@@ -90,9 +93,10 @@ export const ObstetricHistoryFields = ({ values, onChange, applyDefaults = true 
                   name={field.name}
                   label={field.label}
                   value={displayedValues[field.name]}
+                  rememberedCount={values[`${field.name}Quantity`]}
                   maximum={maximum}
-                  onChange={(value) => {
-                    if (!disabled) changeValue(field.name, value);
+                  onChange={(value, rememberedCount) => {
+                    if (!disabled) changeValue(field.name, value, rememberedCount);
                   }}
                 />
               ) : (

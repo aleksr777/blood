@@ -9,8 +9,19 @@ export const generatedDirectionHistory = (values: ProtocolValues): ProtocolValue
     values.previousTransfusionsSuggestedText !== undefined
       ? { previousTransfusionsSuggestedText: values.previousTransfusionsSuggestedText }
       : {};
+  if (values.previousTransfusionsAutoSourceText !== undefined)
+    remembered.previousTransfusionsAutoSourceText = values.previousTransfusionsAutoSourceText;
   if (values.previousTransfusionsAutoText === '')
-    return { ...remembered, previousTransfusionsAutoText: '' };
+    return {
+      ...remembered,
+      previousTransfusionsAutoText: '',
+      ...(values.previousTransfusionsAutoSourceText
+        ? {
+            previousTransfusionsStatus: values.previousTransfusionsStatus ?? '',
+            previousTransfusions: values.previousTransfusions ?? '',
+          }
+        : {}),
+    };
   return values.previousTransfusionsAutoText?.trim()
     ? {
         ...remembered,

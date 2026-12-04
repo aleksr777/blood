@@ -9,6 +9,11 @@
   min-width: 0;
 }
 
+.controlWithoutInput {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .actions,
 .footer {
   display: flex;

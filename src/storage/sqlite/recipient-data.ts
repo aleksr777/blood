@@ -1,37 +1,7 @@
 import type { ProtocolRecord, ProtocolValuesRecord, RegistrationRecord } from './database-types';
 
-export const RECIPIENT_PROFILE_FIELDS = [
-  'recipientBirthDate',
-  'recipientSex',
-  'recipientObstetricHistoryStatus',
-  'recipientPregnanciesCount',
-  'recipientBirthsCount',
-  'recipientSpontaneousAbortionsCount',
-  'recipientHemolyticDiseaseNewbornHistory',
-  'department',
-  'medicalRecordNumber',
-  'diagnosis',
-  'roomNumber',
-  'recipientAbo',
-  'recipientRh',
-  'recipientAntigens',
-  'recipientAntigenC',
-  'recipientAntigenc',
-  'recipientAntigenCw',
-  'recipientAntigenE',
-  'recipientAntigene',
-  'recipientAntigenK',
-  'recipientAntigenk',
-  'alloimmuneAntibodies',
-  'alloimmuneAntibodyStatus',
-  'alloimmuneAntibodyDescription',
-  'previousTransfusionsStatus',
-  'previousTransfusions',
-  'previousReactionsStatus',
-  'previousReactions',
-  'individualSelectionHistoryStatus',
-  'individualSelectionHistory',
-];
+import { RECIPIENT_PROFILE_FIELDS } from './recipient-profile-fields';
+export { RECIPIENT_PROFILE_FIELDS } from './recipient-profile-fields';
 
 export const normalizeName = (value: string) => value.trim().replace(/\s+/g, ' ');
 

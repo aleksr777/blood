@@ -33,8 +33,8 @@ it('clears a selected option, focuses the field, and keeps saved options availab
   const toggle = screen.getByRole('button', { name: 'Показать сохранённые варианты: Показание' });
   fireEvent.click(toggle);
   const saved = await screen.findByRole('button', { name: 'Сохранённое' });
-  const empty = screen.getByRole('button', { name: 'Очистить поле: Показание' });
-  expect(empty.textContent).toBe('');
+  const empty = screen.getByRole('button', { name: 'Свой вариант — очистить поле: Показание' });
+  expect(empty.textContent?.trim()).toBe('Свой вариант');
   expect(empty.compareDocumentPosition(saved) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   fireEvent.click(empty);
   expect(input.value).toBe('');
@@ -60,7 +60,7 @@ it('allows direct editing of a chosen department and offers controls without a b
   fireEvent.change(input, { target: { value: 'ОРИТ 2' } });
   expect(input.value).toBe('ОРИТ 2');
   fireEvent.click(toggle);
-  expect(screen.queryByRole('button', { name: 'Очистить поле: Отделение' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Свой вариант — очистить поле/ })).toBeNull();
   expect(screen.getByRole('button', { name: 'Изменить значение' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Удалить значение' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'ОРИТ' })).toBeTruthy();

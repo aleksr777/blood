@@ -7,6 +7,7 @@ const TRACKING_FIELDS = new Set([
   'requestDateTimeExplicit',
   'autoValues',
   'previousTransfusionsAutoText',
+  'previousTransfusionsAutoSourceText',
   'previousTransfusionsSuggestedText',
 ]);
 
@@ -39,7 +40,12 @@ const normalizeValue = (value: unknown): unknown => {
   const entries = Object.entries(value)
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
     .flatMap(([key, item]) => {
-      if (key === 'previousTransfusionsSuggestedText') return [];
+      if (
+        key === 'previousTransfusionsSuggestedText' ||
+        key === 'previousTransfusionsAutoSourceText'
+      )
+        return [];
+      if (key === 'componentNamesByGroup' || key === 'componentCodesByGroup') return [];
       const legacyText = (value as Record<string, unknown>)[LEGACY_RADIO_TEXT[key]];
       if (
         item === '' &&

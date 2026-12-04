@@ -25,11 +25,6 @@
   margin: 0;
   border: 0;
   padding: 0;
-  transition: opacity var(--ui-motion-fast) ease;
-}
-
-.componentDependentFields:disabled {
-  opacity: 0.58;
 }
 
 .fieldLabel {
@@ -219,6 +214,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   display: block;
+}
+
+.historyCustomValue {
+  border-color: var(--ui-border);
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent-hover);
+  font-weight: 600;
+  text-align: center;
+}
+
+.historyCustomValue:hover,
+.historyCustomValue:focus-visible {
+  border-color: var(--blood-blue-hover-border);
+  background: var(--blood-blue-hover);
 }
 
 .dropdownMenuWrap .historyValue {

@@ -14,11 +14,6 @@
   margin: 0;
   border: 0;
   padding: 0;
-  transition: opacity var(--ui-motion-fast) ease;
-}
-
-.dependentFields:disabled {
-  opacity: 0.58;
 }
 
 .grid {
@@ -45,7 +40,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  margin-top: 0.9rem;
 }
 
 .note {

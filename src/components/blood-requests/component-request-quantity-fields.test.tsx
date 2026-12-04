@@ -15,7 +15,7 @@ vi.mock('../../storage/repositories/saved-options', () => ({
   subscribeSavedOptions: () => () => undefined,
 }));
 
-it('allows a selected transfusion indication to be cleared using the blank first option', () => {
+it('allows a selected transfusion indication to be replaced using the custom first option', () => {
   const Field = () => {
     const [values, setValues] = useState<ComponentRequestDetailsValues>({
       requiredComponent: '',
@@ -45,9 +45,9 @@ it('allows a selected transfusion indication to be cleared using the blank first
   });
   fireEvent.click(toggle);
   const empty = screen.getByRole('button', {
-    name: 'Очистить поле: Код показания к трансфузии (графа 8)',
+    name: 'Свой вариант — очистить поле: Код показания к трансфузии (графа 8)',
   });
-  expect(empty.textContent).toBe('');
+  expect(empty.textContent?.trim()).toBe('Свой вариант');
   expect(screen.queryByText('Выберите показание')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: /^1\.1 —/ }));
   expect(input.value).toContain('1.1 —');

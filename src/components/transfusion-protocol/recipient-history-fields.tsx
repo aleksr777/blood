@@ -1,4 +1,5 @@
 import { RadioOption } from '../radio-option/radio-option';
+import { RadioLinkedDetails } from '../radio-option/radio-linked-details';
 import { FormTextarea } from '../form-input/form-input';
 import { useEffect, useState } from 'react';
 import { PreviousTransfusionInput } from './previous-transfusion-input';
@@ -6,6 +7,7 @@ import { PreviousTransfusionNotice } from './previous-transfusion-notice';
 import {
   combinePreviousTransfusionText,
   splitPreviousTransfusionText,
+  availablePreviousTransfusionSuggestion,
 } from './previous-transfusion-text';
 import { ObstetricHistoryFields } from './obstetric-history-fields';
 import {
@@ -19,6 +21,7 @@ type Props = {
   applyDefaults?: boolean;
   values: ProtocolValues;
   previousTransfusionSuggestion?: string;
+  previousTransfusionSuggestionReady?: boolean;
   showObstetricHistory?: boolean;
   showTransfusionHistory?: boolean;
   onChange: (values: ProtocolValues) => void;
@@ -33,17 +36,18 @@ export const RecipientHistoryFields = ({
   applyDefaults = true,
   values,
   previousTransfusionSuggestion = '',
+  previousTransfusionSuggestionReady,
   showObstetricHistory = true,
   showTransfusionHistory = true,
   onChange,
 }: Props) => {
   const [dismissedSuggestion, setDismissedSuggestion] = useState('');
   const { generated, manual } = splitPreviousTransfusionText(values);
-  const suggestion =
-    previousTransfusionSuggestion.trim() ||
-    generated ||
-    values.previousTransfusionsSuggestedText?.trim() ||
-    '';
+  const suggestion = availablePreviousTransfusionSuggestion(
+    values,
+    previousTransfusionSuggestion,
+    previousTransfusionSuggestionReady,
+  );
   const previousTransfusionsStatus = getHistoryStatus(
     values.previousTransfusionsStatus,
     values.previousTransfusions,
@@ -56,7 +60,6 @@ export const RecipientHistoryFields = ({
 
   useEffect(() => {
     if (!applyDefaults || !showTransfusionHistory || !dependentHistoryDisabled) return;
-
     if (values.previousReactionsStatus || values.individualSelectionHistoryStatus) {
       onChange({
         previousReactionsStatus: '',
@@ -81,13 +84,11 @@ export const RecipientHistoryFields = ({
       });
       return;
     }
-
     onChange({ [statusName]: value });
   };
 
   const applySuggestion = () => {
     if (!suggestion) return;
-
     onChange({
       previousTransfusionsStatus: HISTORY_STATUS.had,
       previousTransfusions: combinePreviousTransfusionText(
@@ -95,27 +96,26 @@ export const RecipientHistoryFields = ({
         manual.trim() === suggestion ? '' : manual,
       ),
       previousTransfusionsAutoText: suggestion,
+      previousTransfusionsAutoSourceText: suggestion,
       previousTransfusionsSuggestedText: suggestion,
     });
     setDismissedSuggestion(suggestion);
   };
-
   const removeSuggestion = () => {
     setDismissedSuggestion('');
     onChange({
       previousTransfusionsStatus: HISTORY_STATUS.had,
       previousTransfusions: manual,
       previousTransfusionsAutoText: '',
+      previousTransfusionsAutoSourceText: '',
       previousTransfusionsSuggestedText: generated,
     });
   };
-
   return (
     <div className={styles.root}>
       {showObstetricHistory && values.recipientSex === 'Женский' && (
         <ObstetricHistoryFields values={values} applyDefaults={applyDefaults} onChange={onChange} />
       )}
-
       {showTransfusionHistory &&
         TRANSFUSION_HISTORY_FIELDS.map(({ statusName, textName, label }, index) => {
           const status = getHistoryStatus(values[statusName], values[textName]);
@@ -156,8 +156,8 @@ export const RecipientHistoryFields = ({
                   ))}
                 </div>
 
-                {status === HISTORY_STATUS.had &&
-                  (index === 0 ? (
+                <RadioLinkedDetails open={status === HISTORY_STATUS.had}>
+                  {index === 0 ? (
                     <PreviousTransfusionInput
                       generated={generated}
                       manual={manual}
@@ -177,7 +177,8 @@ export const RecipientHistoryFields = ({
                       value={values[textName] ?? ''}
                       onChange={(event) => onChange({ [textName]: event.target.value })}
                     />
-                  ))}
+                  )}
+                </RadioLinkedDetails>
               </fieldset>
             </div>
           );

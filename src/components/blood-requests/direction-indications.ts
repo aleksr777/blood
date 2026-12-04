@@ -1,4 +1,5 @@
 import {
+  hasCompleteBloodComponentSelection,
   inferBloodComponentGroup,
   selectedBloodComponentGroup,
 } from '../../domain/blood-components';
@@ -27,7 +28,10 @@ type DirectionComponentValues = {
 export const visibleDirectionComponentValues = <T extends DirectionComponentValues>(
   values: T,
 ): T =>
-  selectedBloodComponentGroup(values.indicationValues, values.requiredComponent)
+  hasCompleteBloodComponentSelection(
+    selectedBloodComponentGroup(values.indicationValues, values.requiredComponent),
+    values.requiredComponent,
+  )
     ? values
     : {
         ...values,

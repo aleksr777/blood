@@ -43,6 +43,10 @@ import { RecipientHistoryModal } from '../transfusion-protocol/recipient-history
 import { SavedOptionsField } from '../transfusion-protocol/saved-options-field';
 import { usePreviousTransfusionSuggestion } from '../transfusion-protocol/use-previous-transfusion-suggestion';
 import {
+  displayPreviousTransfusionValues,
+  reconcilePreviousTransfusionText,
+} from '../transfusion-protocol/previous-transfusion-text';
+import {
   generatedDirectionHistory,
   hasStructuredDirectionHistory,
   hasStructuredObstetricHistory,
@@ -59,6 +63,7 @@ import { IndividualSelectionRecipientModal } from './individual-selection-recipi
 import { RequestEditorModal, type RequestEditorField } from './request-editor-modal';
 import { formatDoseQuantity, sanitizeDoseQuantity } from './dose-quantity';
 import { restoreRequestDraft } from './request-draft-values';
+import { useRequestWindowState } from './use-request-window-state';
 import {
   normalizeDirectionIndications,
   visibleDirectionComponentValues,
@@ -191,6 +196,7 @@ const currentAutoValues = async (
         [
           ...RECIPIENT_PROFILE_FIELDS,
           'previousTransfusionsAutoText',
+          'previousTransfusionsAutoSourceText',
           'previousTransfusionsSuggestedText',
         ].flatMap((field) => (values[field] !== undefined ? [[field, values[field]]] : [])),
       ),
@@ -230,6 +236,7 @@ export const IndividualSelectionDirection = () => {
   const documentState = useDocumentState<DirectionDraft>(
     () => (initialStored.id === null ? initialStored.draft : emptyDraft()),
     clearIndividualSelectionStaff,
+    'blood:ui:individual-selection-direction:saved',
   );
   const {
     values: draft,
@@ -238,12 +245,22 @@ export const IndividualSelectionDirection = () => {
     isActive: hasSavedDocument,
   } = documentState;
   const hasContent = hasDocumentContent('individual-selection-direction', draft);
-  const [editor, setEditorState] = useState<Editor>(null);
+  const {
+    editor,
+    setEditor: setEditorState,
+    registryOpen,
+    setRegistryOpen,
+    returnToRecipientEditor,
+    setReturnToRecipientEditor,
+  } = useRequestWindowState<Exclude<Editor, null>>('individual-selection-direction', [
+    'component',
+    'recipient',
+    'history',
+    'footer',
+  ]);
   const setEditor = (next: Editor) => {
     if (next === null || !documentState.isReadOnly()) setEditorState(next);
   };
-  const [registryOpen, setRegistryOpen] = useState(false);
-  const [returnToRecipientEditor, setReturnToRecipientEditor] = useState(false);
   const savedList = useSavedDocumentList({
     kind: 'individual-selection-direction',
     record: documentState.record,
@@ -264,12 +281,16 @@ export const IndividualSelectionDirection = () => {
 
   useEffect(() => {
     if (initialStored.id === null) return;
+    if (hasSavedDocument()) {
+      window.localStorage.removeItem(SAVED_RECORD_ID_STORAGE_KEY);
+      return;
+    }
     openSavedDocument(
       { id: initialStored.id, recipientId: Number(initialStored.draft.sourceRecipientId) },
       initialStored.draft,
     );
     window.localStorage.removeItem(SAVED_RECORD_ID_STORAGE_KEY);
-  }, [initialStored, openSavedDocument]);
+  }, [initialStored, openSavedDocument, hasSavedDocument]);
 
   usePendingSavedDocument('individual-selection-direction', (record, mode) => {
     void openSavedDirection(record, mode);
@@ -585,8 +606,13 @@ export const IndividualSelectionDirection = () => {
 
   const previousTransfusionSuggestion = usePreviousTransfusionSuggestion({
     recipientId: examinationValues.recipientId,
-    savedDocument: documentState.active,
+    asOf: draft.directionDate || undefined,
   });
+  const displayHistoryValues = displayPreviousTransfusionValues(
+    examinationValues,
+    previousTransfusionSuggestion.text,
+    previousTransfusionSuggestion.ready,
+  );
 
   const updateExamination = (changes: ProtocolValues) => {
     if (documentState.isActive()) {
@@ -641,7 +667,11 @@ export const IndividualSelectionDirection = () => {
     }
     if (
       documentState.isActive() ||
-      !(changes.previousTransfusionsAutoText || snapshot.previousTransfusionsAutoText)
+      !(
+        changes.previousTransfusionsAutoText ||
+        snapshot.previousTransfusionsAutoText ||
+        snapshot.previousTransfusionsAutoSourceText
+      )
     ) {
       return updateExamination(changes);
     }
@@ -655,12 +685,31 @@ export const IndividualSelectionDirection = () => {
             'previousTransfusions',
             'previousTransfusionsStatus',
             'previousTransfusionsAutoText',
+            'previousTransfusionsAutoSourceText',
             'previousTransfusionsSuggestedText',
           ].includes(field),
       ),
     );
     return Object.keys(shared).length > 0 ? updateExamination(shared) : Promise.resolve();
   };
+
+  useEffect(() => {
+    if (!previousTransfusionSuggestion.ready || documentState.readOnly) return;
+    const patch = reconcilePreviousTransfusionText(
+      examinationValues,
+      previousTransfusionSuggestion.text,
+    );
+    if (!Object.keys(patch).length) return;
+    const next = updateSavedRequestProfile(draftRef.current, patch);
+    draftRef.current = next;
+    setDraft(next);
+  }, [
+    documentState.readOnly,
+    examinationValues,
+    previousTransfusionSuggestion.ready,
+    previousTransfusionSuggestion.text,
+    setDraft,
+  ]);
 
   const handleGroupedHover = (event: MouseEvent<HTMLDivElement>) => {
     const target =
@@ -760,7 +809,7 @@ export const IndividualSelectionDirection = () => {
         <AdaptiveRuledField
           label={`${label}:`}
           value={
-            formatHistoryValue(examinationValues, statusName, textName) ||
+            formatHistoryValue(displayHistoryValues, statusName, textName) ||
             (index === 0 && !hasStructuredDirectionHistory(examinationValues)
               ? draft.transfusionHistory
               : '')
@@ -853,7 +902,7 @@ export const IndividualSelectionDirection = () => {
     formatAlloimmuneAntibodies(examinationValues),
     formatIndications(visibleComponent.indicationValues),
     ...TRANSFUSION_HISTORY_FIELDS.map(({ statusName, textName }) =>
-      formatHistoryValue(examinationValues, statusName, textName),
+      formatHistoryValue(displayHistoryValues, statusName, textName),
     ),
     draft.transfusionHistory,
     draft.recipientSex,
@@ -1008,7 +1057,8 @@ export const IndividualSelectionDirection = () => {
         <RecipientHistoryModal
           values={examinationValues}
           savedDocument={documentState.active}
-          previousTransfusionSuggestion={previousTransfusionSuggestion}
+          previousTransfusionSuggestion={previousTransfusionSuggestion.text}
+          previousTransfusionSuggestionReady={previousTransfusionSuggestion.ready}
           onChange={updateHistory}
           onClose={() => setEditor(null)}
         />

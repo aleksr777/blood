@@ -4,6 +4,7 @@ import Modal from '../modal/modal';
 import { RecipientDataForm } from './recipient-data-form';
 import type { ProtocolValues } from './protocol-types';
 import styles from './recipient-edit-modal.module.css';
+import { isStringRecord, useSessionState } from '../workspace-session/use-session-state';
 
 type Props = {
   recipient: RecipientRecord;
@@ -12,10 +13,16 @@ type Props = {
 };
 
 export const RecipientEditModal = ({ recipient, onClose, onSave }: Props) => {
-  const [values, setValues] = useState<ProtocolValues>(() => ({
-    ...recipient.profile,
-    recipientName: recipient.fullName,
-  }));
+  const sessionKey = `blood:ui:recipient-edit:${window.location.hash}:${recipient.id}`;
+  const [values, setValues] = useSessionState<ProtocolValues>(
+    sessionKey,
+    { ...recipient.profile, recipientName: recipient.fullName },
+    isStringRecord,
+  );
+  const close = () => {
+    window.sessionStorage.removeItem(sessionKey);
+    onClose();
+  };
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const changeValues = (nextValues: ProtocolValues) =>
@@ -27,7 +34,7 @@ export const RecipientEditModal = ({ recipient, onClose, onSave }: Props) => {
     setSaving(true);
     try {
       await onSave(values);
-      onClose();
+      close();
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Не удалось сохранить данные.');
     } finally {
@@ -36,12 +43,7 @@ export const RecipientEditModal = ({ recipient, onClose, onSave }: Props) => {
   };
 
   return (
-    <Modal
-      title="Данные реципиента"
-      onClose={onClose}
-      className={styles.modal}
-      dismissible={!saving}
-    >
+    <Modal title="Данные реципиента" onClose={close} className={styles.modal} dismissible={!saving}>
       <RecipientDataForm
         values={values}
         onChange={changeValues}

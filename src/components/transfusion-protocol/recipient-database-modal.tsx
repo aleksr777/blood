@@ -27,18 +27,16 @@ import {
 import Modal from '../modal/modal';
 import {
   navigateToSavedDocument,
-  type SavedDocumentKind,
   type SavedRecordOpener,
 } from '../saved-document/saved-document-navigation';
-import {
-  rememberSavedDocumentList,
-  type SavedDocumentListLocation,
-} from '../saved-document/saved-document-list';
+import type { SavedDocumentListLocation } from '../saved-document/saved-document-list';
 import { RecipientDatabaseDialogs } from './recipient-database-dialogs';
 import { RecipientHistoryPanel } from './recipient-history-panel';
 import { RecipientListPanel } from './recipient-list-panel';
 import type { ProtocolValues } from './protocol-types';
 import styles from './recipient-database.module.css';
+import { readSessionState } from '../workspace-session/use-session-state';
+import { useRecipientDatabaseSession } from './use-recipient-database-session';
 
 type Props = {
   onClose: () => void;
@@ -67,39 +65,44 @@ const RecipientDatabaseContent = ({
   initialRecipientName = '',
   initialList = null,
 }: Props) => {
-  const [initialRecipient] = useState(() => {
-    const currentRecipient = readCurrentRecipient();
-    const requestedId = initialList?.recipientId ?? initialRecipientId;
-    const requestedRecipientId =
-      typeof requestedId === 'number' && Number.isFinite(requestedId) && requestedId > 0
-        ? requestedId
-        : null;
-    const id = requestedRecipientId ?? currentRecipient?.id ?? null;
-    const name =
-      initialRecipientName.trim() || (currentRecipient?.id === id ? currentRecipient.fullName : '');
-
-    return { id, name };
+  const {
+    initialRecipient,
+    queryKey,
+    query,
+    setQuery,
+    selected,
+    setSelected,
+    creating,
+    setCreating,
+    editing,
+    setEditing,
+    deleting,
+    setDeleting,
+    deletingRecord,
+    setDeletingRecord,
+    deletingRegistrationRecord,
+    setDeletingRegistrationRecord,
+    deletingBloodRequestRecord,
+    setDeletingBloodRequestRecord,
+    close,
+    rememberList,
+    openExistingRecipient,
+  } = useRecipientDatabaseSession({
+    initialList,
+    initialRecipientId,
+    initialRecipientName,
+    onClose,
   });
-  const [query, setQuery] = useState(initialList?.query ?? '');
   const [initializingRecipient, setInitializingRecipient] = useState(
     Boolean(initialRecipient.id || initialRecipient.name),
   );
   const [recipients, setRecipients] = useState<RecipientRecord[]>([]);
-  const [selected, setSelected] = useState<RecipientRecord | null>(null);
   const [records, setRecords] = useState<ProtocolRecord[]>([]);
   const [registrationRecords, setRegistrationRecords] = useState<RegistrationRecord[]>([]);
   const [individualSelectionDirectionRecords, setIndividualSelectionDirectionRecords] = useState<
     BloodRequestRecord[]
   >([]);
   const [componentRequestRecords, setComponentRequestRecords] = useState<BloodRequestRecord[]>([]);
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<RecipientRecord | null>(null);
-  const [deleting, setDeleting] = useState<RecipientRecord | null>(null);
-  const [deletingRecord, setDeletingRecord] = useState<ProtocolRecord | null>(null);
-  const [deletingRegistrationRecord, setDeletingRegistrationRecord] =
-    useState<RegistrationRecord | null>(null);
-  const [deletingBloodRequestRecord, setDeletingBloodRequestRecord] =
-    useState<BloodRequestRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentRecipientId, setCurrentRecipientId] = useState<number | null>(
     () => readCurrentRecipient()?.id ?? null,
@@ -132,7 +135,10 @@ const RecipientDatabaseContent = ({
         if (!active) return;
         setRecipients(items);
         setSelected(recipient);
-        setQuery(initialList?.query ?? '');
+        setQuery(
+          initialList?.query ??
+            readSessionState(queryKey, '', (value): value is string => typeof value === 'string'),
+        );
       })
       .catch((error: unknown) => console.error('Не удалось открыть текущего реципиента:', error))
       .finally(() => {
@@ -144,7 +150,14 @@ const RecipientDatabaseContent = ({
     return () => {
       active = false;
     };
-  }, [initialList?.query, initialRecipient.id, initialRecipient.name]);
+  }, [
+    initialList?.query,
+    initialRecipient.id,
+    initialRecipient.name,
+    queryKey,
+    setQuery,
+    setSelected,
+  ]);
 
   useEffect(() => {
     if (initializingRecipient) return undefined;
@@ -188,7 +201,7 @@ const RecipientDatabaseContent = ({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [initialRecipient.id, initialRecipient.name, initializingRecipient, query]);
+  }, [initialRecipient.id, initialRecipient.name, initializingRecipient, query, setSelected]);
   useEffect(() => {
     let active = true;
     setRecords([]);
@@ -226,17 +239,12 @@ const RecipientDatabaseContent = ({
     );
     setSelected(created);
     setQuery('');
-
     if (onUseRecipient) {
       const accepted = await onUseRecipient(created);
       if (accepted !== false) {
         setCurrentRecipientId(created.id);
       }
     }
-  };
-  const openExistingRecipient = (recipient: RecipientRecord) => {
-    setQuery('');
-    setSelected(recipient);
   };
   const saveRecipient = async (recipient: RecipientRecord, values: ProtocolValues) => {
     const updated = await runRecipientOperation(() => updateRecipient(recipient.id, values));
@@ -340,16 +348,8 @@ const RecipientDatabaseContent = ({
     );
   };
 
-  const rememberList = (kind: SavedDocumentKind, record: { id: number; recipientId: number }) =>
-    rememberSavedDocumentList({
-      kind,
-      recipientId: record.recipientId,
-      recordId: record.id,
-      query,
-    });
-
   return (
-    <Modal title="Реципиенты" onClose={onClose} className={styles.modal}>
+    <Modal title="Реципиенты" onClose={close} className={styles.modal}>
       <div className={styles.body}>
         <RecipientListPanel
           query={query}
@@ -383,7 +383,7 @@ const RecipientDatabaseContent = ({
             if (onOpenRecord) onOpenRecord(record, recipient, mode);
             else {
               navigateToSavedDocument('protocol', record, mode);
-              onClose();
+              close();
             }
           }}
           onOpenRegistrationRecord={(record, recipient, mode) => {
@@ -391,7 +391,7 @@ const RecipientDatabaseContent = ({
             if (onOpenRegistrationRecord) onOpenRegistrationRecord(record, recipient, mode);
             else {
               navigateToSavedDocument('registration', record, mode);
-              onClose();
+              close();
             }
           }}
           onOpenIndividualSelectionDirectionRecord={(record, recipient, mode) => {
@@ -400,7 +400,7 @@ const RecipientDatabaseContent = ({
               onOpenIndividualSelectionDirectionRecord(record, recipient, mode);
             else {
               navigateToSavedDocument('individual-selection-direction', record, mode);
-              onClose();
+              close();
             }
           }}
           onOpenComponentRequestRecord={(record, recipient, mode) => {
@@ -408,7 +408,7 @@ const RecipientDatabaseContent = ({
             if (onOpenComponentRequestRecord) onOpenComponentRequestRecord(record, recipient, mode);
             else {
               navigateToSavedDocument('component-request', record, mode);
-              onClose();
+              close();
             }
           }}
           onEdit={setEditing}

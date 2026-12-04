@@ -1,4 +1,5 @@
 import { RadioOption } from '../radio-option/radio-option';
+import { RadioLinkedDetails } from '../radio-option/radio-linked-details';
 import { FormTextarea } from '../form-input/form-input';
 import {
   ABO_OPTIONS,
@@ -24,11 +25,7 @@ export const RecipientExaminationFields = ({
   const recipientRh = normalizeBloodGroupRh(values.recipientRh);
   const bloodGroupTone = getBloodGroupTone(recipientRh);
 
-  const setStatus = (status: string) =>
-    onChange({
-      alloimmuneAntibodyStatus: status,
-      ...(!status ? { alloimmuneAntibodies: '' } : {}),
-    });
+  const setStatus = (status: string) => onChange({ alloimmuneAntibodyStatus: status });
   return (
     <div className={styles.root}>
       <div className={styles.topGrid}>
@@ -89,7 +86,7 @@ export const RecipientExaminationFields = ({
               найдены
             </RadioOption>
           </div>
-          {values.alloimmuneAntibodyStatus === ANTIBODY_STATUS.found && (
+          <RadioLinkedDetails open={values.alloimmuneAntibodyStatus === ANTIBODY_STATUS.found}>
             <label className={styles.description}>
               <span>Описание найденных антител</span>
               <FormTextarea
@@ -100,7 +97,7 @@ export const RecipientExaminationFields = ({
                 }
               />
             </label>
-          )}
+          </RadioLinkedDetails>
         </fieldset>
       )}
     </div>

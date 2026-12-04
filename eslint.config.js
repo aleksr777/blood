@@ -17,7 +17,6 @@ const legacyLineBaselines = {
   'src/components/blood-requests/individual-selection-direction.tsx': 1136,
   'src/components/modal/use-modal-auto-height.ts': 175,
   'src/components/saved-document/working-form-cleanup.test.ts': 129,
-  'src/components/transfusion-protocol/compatibility-tests-fields.tsx': 162,
   'src/components/transfusion-protocol/donor-component-editor.test.tsx': 173,
   'src/components/transfusion-protocol/editor-config-first-page.ts': 192,
   'src/components/transfusion-protocol/first-page-blocks-secondary.tsx': 235,

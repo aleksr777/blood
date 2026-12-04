@@ -27,6 +27,8 @@ import {
   saveReagentDefaults,
 } from './reagent-defaults';
 import { usePreviousTransfusionSuggestion } from './use-previous-transfusion-suggestion';
+import { displayPreviousTransfusionValues } from './previous-transfusion-text';
+import { useReconcilePreviousTransfusion } from './use-reconcile-previous-transfusion';
 import { useProtocolDraft } from './use-protocol-draft';
 import type { ProtocolBlockId, ProtocolValues } from './protocol-types';
 import { useDocumentState, type SavedDocumentMode } from '../saved-document/use-document-state';
@@ -81,7 +83,11 @@ const getInitialActiveBlock = () => {
 const getInitialRegistryOpen = () => readStoredOpenWindow()?.type === 'registry';
 
 export const useProtocolWorkspace = () => {
-  const document = useDocumentState<ProtocolValues>(() => ({}), cleanProtocolDraft);
+  const document = useDocumentState<ProtocolValues>(
+    () => ({}),
+    cleanProtocolDraft,
+    'blood:ui:protocol:saved',
+  );
   const { values, setValues, open: openSavedDocument, isActive: hasSavedDocument } = document;
   const hasContent = hasDocumentContent('protocol', values);
   const [workingRecordId, setRecordId] = useState<number | null>(null);
@@ -95,9 +101,11 @@ export const useProtocolWorkspace = () => {
   const [historyRefreshToken, setHistoryRefreshToken] = useState(0);
   const previousTransfusionSuggestion = usePreviousTransfusionSuggestion({
     recipientId: values.recipientId,
-    savedDocument: document.active,
     recordId,
-    transfusionDate: values.transfusionDate,
+    asOf:
+      values.transfusionDate && values.startTime
+        ? `${values.transfusionDate}T${values.startTime}`
+        : undefined,
     componentUnitNumber: values.componentUnitNumber,
     refreshVersion: historyRefreshToken,
   });
@@ -142,34 +150,43 @@ export const useProtocolWorkspace = () => {
   usePendingSavedDocument('protocol', (record, mode) => {
     void openRecord(record, mode);
   });
+  const saveValues = useCallback(
+    (nextValues: ProtocolValues) => {
+      if (document.isActive()) {
+        setValues((current) => ({ ...current, ...nextValues }));
+        return;
+      }
+      if (!Object.entries(nextValues).some(([key, value]) => (values[key] ?? '') !== value)) return;
+      draft.touch();
 
-  const saveValues = (nextValues: ProtocolValues) => {
-    if (document.isActive()) {
+      const editingSavedRecord = recordId !== null;
+      if (editingSavedRecord) {
+        setRecordId(null);
+      }
+
+      const merged = { ...values, ...nextValues };
+      if (hasReagentDefaultUpdate(nextValues)) {
+        saveReagentDefaults(merged);
+      }
       setValues((current) => ({ ...current, ...nextValues }));
-      return;
-    }
-    if (!Object.entries(nextValues).some(([key, value]) => (values[key] ?? '') !== value)) return;
-    draft.touch();
 
-    const editingSavedRecord = recordId !== null;
-    if (editingSavedRecord) {
-      setRecordId(null);
-    }
+      void syncCurrentRecipientProfile(nextValues, {
+        kind: 'protocol',
+        values: merged,
+        recordId: editingSavedRecord ? null : recordId,
+      }).catch((error: unknown) =>
+        console.error('Не удалось синхронизировать данные реципиента:', error),
+      );
+    },
+    [document, draft, recordId, setValues, values],
+  );
 
-    const merged = { ...values, ...nextValues };
-    if (hasReagentDefaultUpdate(nextValues)) {
-      saveReagentDefaults(merged);
-    }
-    setValues((current) => ({ ...current, ...nextValues }));
-
-    void syncCurrentRecipientProfile(nextValues, {
-      kind: 'protocol',
-      values: merged,
-      recordId: editingSavedRecord ? null : recordId,
-    }).catch((error: unknown) =>
-      console.error('Не удалось синхронизировать данные реципиента:', error),
-    );
-  };
+  useReconcilePreviousTransfusion({
+    values,
+    suggestion: previousTransfusionSuggestion,
+    readOnly: document.readOnly,
+    onChange: saveValues,
+  });
   const selectRecipient = async (recipient: RecipientRecord) => {
     try {
       document.close();
@@ -377,11 +394,17 @@ export const useProtocolWorkspace = () => {
     ? `Внимание: истёк срок годности.\n\n${expirationWarnings.map((warning) => `• ${warning}`).join('\n')}.`
     : '';
   const compatibilityWarning = getCompatibilityDangerWarning(values);
+  const displayValues = displayPreviousTransfusionValues(
+    values,
+    previousTransfusionSuggestion.text,
+    previousTransfusionSuggestion.ready,
+  );
 
   return {
     document,
     hasContent,
     values,
+    displayValues,
     recordId,
     activeBlock,
     registryOpen,

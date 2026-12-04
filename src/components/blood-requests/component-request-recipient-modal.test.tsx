@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { adoptCurrentRecipientFromValues } from '../../storage/repositories/current-recipient';
+import {
+  adoptCurrentRecipientFromValues,
+  clearCurrentRecipientIfMatches,
+} from '../../storage/repositories/current-recipient';
 import { ComponentRequest } from './component-request';
 
 vi.mock('../../storage/sqlite/database-client', () => ({
@@ -74,4 +77,20 @@ it('открывает одно окно для граф 1–5 с данными
   expect(dialog.getByText('№ медицинской карты')).toBeTruthy();
   expect(dialog.getByText('Отделение')).toBeTruthy();
   expect(dialog.getByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' })).toBeTruthy();
+});
+
+it('не позволяет заполнять заявку в окне данных без выбранного реципиента', () => {
+  clearCurrentRecipientIfMatches(1);
+  render(<ComponentRequest />);
+  const cells = screen
+    .getByRole('table', { name: 'Графы 1–12 заявки' })
+    .querySelectorAll('tbody td');
+  fireEvent.click(cells[0]);
+  const dialog = within(screen.getByRole('dialog', { name: 'Данные реципиента' }));
+  expect(dialog.getByRole('status').textContent).toContain('Выберите реципиента');
+  expect(dialog.queryByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' })).toBeNull();
+  expect(dialog.getByLabelText('Дата рождения').matches(':disabled')).toBe(true);
+  expect(dialog.queryByRole('group', { name: 'Группа крови и антигены реципиента' })).toBeNull();
+  expect(dialog.getByRole('button', { name: 'Новый реципиент' })).toBeTruthy();
+  expect(dialog.getByRole('button', { name: 'Реципиенты' })).toBeTruthy();
 });

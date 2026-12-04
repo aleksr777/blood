@@ -27,27 +27,22 @@ const record = (id: number, patch: Record<string, string> = {}): ProtocolRecord 
   },
 });
 
-it('uses the same complete previous records and suppresses suggestions for saved documents', async () => {
+it('uses only complete records and excludes the current unit and record', async () => {
   vi.mocked(listProtocolRecords).mockResolvedValue([
     record(1),
     record(2, { componentUnitNumber: '12345678901234' }),
     record(3),
     record(4, { amountMl: '' }),
   ]);
-  const { result, rerender } = renderHook(
-    ({ savedDocument }) =>
-      usePreviousTransfusionSuggestion({
-        recipientId: '1',
-        savedDocument,
-        recordId: 1,
-        componentUnitNumber: '12345678901234',
-      }),
-    { initialProps: { savedDocument: false } },
+  const { result } = renderHook(() =>
+    usePreviousTransfusionSuggestion({
+      recipientId: '1',
+      recordId: 1,
+      componentUnitNumber: '12345678901234',
+    }),
   );
-  await waitFor(() => expect(result.current).toContain('Компонент 3'));
-  expect(result.current).not.toMatch(/Компонент [124]/);
-  rerender({ savedDocument: true });
-  expect(result.current).toBe('');
+  await waitFor(() => expect(result.current.text).toContain('Компонент 3'));
+  expect(result.current.text).not.toMatch(/Компонент [124]/);
   expect(listProtocolRecords).toHaveBeenCalledTimes(1);
 });
 
@@ -57,34 +52,49 @@ it('discards a late response for a recipient who is no longer selected', async (
     (id) => new Promise((resolve) => pending.set(id, resolve)),
   );
   const { result, rerender } = renderHook(
-    ({ recipientId }) => usePreviousTransfusionSuggestion({ recipientId, savedDocument: false }),
+    ({ recipientId }) => usePreviousTransfusionSuggestion({ recipientId }),
     { initialProps: { recipientId: '1' } },
   );
   rerender({ recipientId: '2' });
   await act(async () => pending.get(2)?.([record(2)]));
-  expect(result.current).toContain('Компонент 2');
+  expect(result.current.text).toContain('Компонент 2');
   await act(async () => pending.get(1)?.([record(1)]));
-  expect(result.current).toContain('Компонент 2');
+  expect(result.current.text).toContain('Компонент 2');
   rerender({ recipientId: '3' });
-  expect(result.current).toBe('');
+  expect(result.current.text).toBe('');
 });
 
 it('refreshes after the six-hour threshold without inserting the history automatically', async () => {
   vi.useFakeTimers();
-  vi.setSystemTime(new Date(2026, 9, 25, 12));
+  vi.setSystemTime(new Date(2026, 9, 25, 11, 59, 59));
   vi.mocked(listProtocolRecords).mockResolvedValue([
     record(1, { transfusionDate: '2026-10-25', endTime: '06:00' }),
   ]);
-  const { result } = renderHook(() =>
-    usePreviousTransfusionSuggestion({ recipientId: '1', savedDocument: false }),
-  );
+  const { result } = renderHook(() => usePreviousTransfusionSuggestion({ recipientId: '1' }));
   await act(async () => {
     await Promise.resolve();
   });
-  expect(result.current).toBe('');
+  expect(result.current.text).toBe('');
   await act(async () => {
     await vi.advanceTimersByTimeAsync(1001);
   });
-  expect(result.current).toContain('Компонент 1');
+  expect(result.current.text).toContain('Компонент 1');
   expect(listProtocolRecords).toHaveBeenCalledTimes(2);
+});
+
+it('recalculates suggestions when the current form date and time change', async () => {
+  vi.mocked(listProtocolRecords).mockResolvedValue([
+    record(1, { transfusionDate: '2026-10-25', endTime: '06:00' }),
+  ]);
+  const { result, rerender } = renderHook(
+    ({ asOf }) => usePreviousTransfusionSuggestion({ recipientId: '1', asOf }),
+    { initialProps: { asOf: '2026-10-25T11:59' } },
+  );
+  await waitFor(() => expect(result.current.ready).toBe(true));
+  expect(result.current.text).toBe('');
+  rerender({ asOf: '2026-10-25T12:00' });
+  await waitFor(() => expect(result.current.text).toContain('Компонент 1'));
+  rerender({ asOf: '2026-10-25T11:59' });
+  await waitFor(() => expect(result.current.ready).toBe(true));
+  expect(result.current.text).toBe('');
 });

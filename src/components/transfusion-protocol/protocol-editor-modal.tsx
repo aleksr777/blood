@@ -27,6 +27,7 @@ type Props = {
   componentUnitNumberWarning: string;
   onDismissComponentUnitNumberWarning: () => void;
   previousTransfusionSuggestion: string;
+  previousTransfusionSuggestionReady?: boolean;
   persistReusableOptions: boolean;
   onOpenRecipients: () => void;
   onSelectRecipient: (recipient: RecipientRecord) => void | boolean | Promise<void | boolean>;
@@ -54,6 +55,7 @@ export const ProtocolEditorModal = ({
   componentUnitNumberWarning,
   onDismissComponentUnitNumberWarning,
   previousTransfusionSuggestion,
+  previousTransfusionSuggestionReady,
   onOpenRecipients,
   onSelectRecipient,
   onSave,
@@ -113,6 +115,7 @@ export const ProtocolEditorModal = ({
         values={draft}
         savedDocument={savedDocument}
         previousTransfusionSuggestion={previousTransfusionSuggestion}
+        previousTransfusionSuggestionReady={previousTransfusionSuggestionReady}
         onChange={changeValues}
         onClose={handleClose}
       />

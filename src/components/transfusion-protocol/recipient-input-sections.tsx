@@ -49,6 +49,7 @@ export const RecipientExaminationSection = ({
 type HistoryProps = CommonProps & {
   applyDefaults?: boolean;
   previousTransfusionSuggestion?: string;
+  previousTransfusionSuggestionReady?: boolean;
   showObstetricHistory?: boolean;
   showTransfusionHistory?: boolean;
 };
@@ -59,6 +60,7 @@ export const RecipientHistorySection = ({
   showTitle = true,
   applyDefaults = true,
   previousTransfusionSuggestion,
+  previousTransfusionSuggestionReady,
   showObstetricHistory = true,
   showTransfusionHistory = true,
 }: HistoryProps) => (
@@ -68,6 +70,7 @@ export const RecipientHistorySection = ({
       onChange={onChange}
       applyDefaults={applyDefaults}
       previousTransfusionSuggestion={previousTransfusionSuggestion}
+      previousTransfusionSuggestionReady={previousTransfusionSuggestionReady}
       showObstetricHistory={showObstetricHistory}
       showTransfusionHistory={showTransfusionHistory}
     />

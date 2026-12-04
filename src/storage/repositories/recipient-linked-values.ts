@@ -7,6 +7,7 @@ const recipientValueFields = new Set<string>([
   'recipientAge',
   ...RECIPIENT_PROFILE_FIELDS,
   'previousTransfusionsAutoText',
+  'previousTransfusionsAutoSourceText',
   'indications',
   'selectionStatus',
   'selectionOrganization',

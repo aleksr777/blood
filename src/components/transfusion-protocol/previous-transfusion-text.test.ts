@@ -1,7 +1,11 @@
 import { expect, it } from 'vitest';
+import type { ProtocolValues } from './protocol-types';
 import {
   combinePreviousTransfusionText,
   splitPreviousTransfusionText,
+  reconcilePreviousTransfusionText,
+  availablePreviousTransfusionSuggestion,
+  displayPreviousTransfusionValues,
 } from './previous-transfusion-text';
 
 it('round-trips generated and manually entered multiline history without losing whitespace', () => {
@@ -35,4 +39,52 @@ it('recognizes a previously inserted block with no manual addition', () => {
       previousTransfusionsAutoText: 'Сводка',
     }),
   ).toEqual({ generated: 'Сводка', manual: '' });
+});
+
+it('temporarily hides a later accepted transfusion and restores it after correcting the date', () => {
+  const first = '24.10.2026 — Первый компонент, 250 мл';
+  const later = '25.10.2026 — Поздний компонент, 250 мл';
+  const source = `${later}\n${first}`;
+  const initial: ProtocolValues = {
+    previousTransfusionsAutoText: source,
+    previousTransfusions: `${source}\n\nРучная запись`,
+  };
+  const hidden = { ...initial, ...reconcilePreviousTransfusionText(initial, first) };
+  expect(hidden.previousTransfusionsAutoSourceText).toBe(source);
+  expect(hidden.previousTransfusions).toBe(`${first}\n\nРучная запись`);
+
+  const restored = { ...hidden, ...reconcilePreviousTransfusionText(hidden, source) };
+  expect(restored.previousTransfusions).toBe(`${source}\n\nРучная запись`);
+});
+
+it('does not offer an old saved suggestion while eligibility is loading or empty', () => {
+  const values = {
+    previousTransfusionsAutoText: 'Поздняя трансфузия',
+    previousTransfusions: 'Поздняя трансфузия',
+    previousTransfusionsSuggestedText: 'Поздняя трансфузия',
+  };
+  expect(availablePreviousTransfusionSuggestion(values, '', false)).toBe('');
+  expect(availablePreviousTransfusionSuggestion(values, '', true)).toBe('');
+  expect(availablePreviousTransfusionSuggestion(values, '', undefined)).toBe('Поздняя трансфузия');
+});
+
+it('keeps only the eligible count when two records have identical printed lines', () => {
+  const line = '25.10.2026 — Эритроциты, 250 мл';
+  const original = {
+    previousTransfusionsAutoText: `${line}\n${line}`,
+    previousTransfusions: `${line}\n${line}`,
+  };
+  expect(reconcilePreviousTransfusionText(original, line).previousTransfusions).toBe(line);
+});
+
+it('projects eligible history for a read-only form without changing its saved values', () => {
+  const values = {
+    recipientId: '1',
+    previousTransfusionsAutoText: 'Поздняя запись\nРанняя запись',
+    previousTransfusions: 'Поздняя запись\nРанняя запись\n\nРучной текст',
+  };
+  expect(displayPreviousTransfusionValues(values, 'Ранняя запись', true).previousTransfusions).toBe(
+    'Ранняя запись\n\nРучной текст',
+  );
+  expect(values.previousTransfusions).toContain('Поздняя запись');
 });

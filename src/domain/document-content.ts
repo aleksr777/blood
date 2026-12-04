@@ -19,6 +19,7 @@ const recipientAndReusableFields = new Set<string>([
   'transfusionHistory',
   'autoValues',
   'previousTransfusionsAutoText',
+  'previousTransfusionsAutoSourceText',
   'previousTransfusionsSuggestedText',
 ]);
 

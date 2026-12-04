@@ -1,33 +1,8 @@
 import type { ProtocolRecord } from '../../storage/repositories/recipients';
-import { formatDate } from './protocol-types';
+import { describePreviousTransfusion } from './previous-transfusion-description';
+import { endsNextDay, parseIsoDate, parseTime } from './previous-transfusion-time';
 
 const HISTORY_DELAY_MS = 6 * 60 * 60 * 1000;
-
-const parseIsoDate = (value?: string) => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? '');
-  if (!match) return null;
-
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(year, month - 1, day);
-
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
-    return null;
-  }
-
-  return { year, month, day };
-};
-
-const parseTime = (value?: string) => {
-  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value ?? '');
-  if (!match) return null;
-
-  return {
-    hour: Number(match[1]),
-    minute: Number(match[2]),
-  };
-};
 
 const hasCompleteComponentData = (record: ProtocolRecord) => {
   const { values } = record;
@@ -45,12 +20,7 @@ const getHistoryEligibleAt = (record: ProtocolRecord) => {
   if (!date) return null;
 
   const endTime = parseTime(record.values.endTime);
-  const startTime = parseTime(record.values.startTime);
-  const nextDay = Boolean(
-    endTime &&
-    startTime &&
-    endTime.hour * 60 + endTime.minute < startTime.hour * 60 + startTime.minute,
-  );
+  const nextDay = endsNextDay(record.values.startTime, record.values.endTime);
   const transfusionEndedAt = endTime
     ? new Date(
         date.year,
@@ -77,14 +47,6 @@ const parseCutoff = (value?: string) => {
     : null;
 };
 
-const describeProtocol = (record: ProtocolRecord) => {
-  const { values } = record;
-  const component = values.componentName?.trim() ?? '';
-  const amount = values.amountMl?.trim() ?? '';
-
-  return `${formatDate(values.transfusionDate)} — ${component}, ${amount} мл`;
-};
-
 export const buildPreviousTransfusionHistory = (
   records: ProtocolRecord[],
   asOf?: string,
@@ -102,7 +64,7 @@ export const buildPreviousTransfusionHistory = (
       const rightTime = getHistoryEligibleAt(right) ?? 0;
       return rightTime - leftTime;
     })
-    .map(describeProtocol)
+    .map(describePreviousTransfusion)
     .filter(Boolean)
     .join('\n');
 };

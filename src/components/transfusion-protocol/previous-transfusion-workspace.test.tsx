@@ -20,9 +20,9 @@ afterEach(() => {
 });
 
 it('hides and restores accepted entries as the protocol time changes without losing manual history', async () => {
-  const first = '24.10.2026 — Компонент 1, 250 мл';
-  const later = '25.10.2026 — Компонент 2, 250 мл';
-  const source = `${later}\n${first}`;
+  const first = '24.10.2026 10:00 — Компонент 1, 250 мл';
+  const later = '25.10.2026 06:00 — Компонент 2, 250 мл';
+  const source = '25.10.2026 — Компонент 2, 250 мл\n24.10.2026 — Компонент 1, 250 мл';
   const recipient = { recipientId: '1', recipientName: 'Реципиент' };
   window.localStorage.clear();
   window.sessionStorage.clear();
@@ -64,9 +64,10 @@ it('hides and restores accepted entries as the protocol time changes without los
     expect(result.current.values.previousTransfusions).toBe(`${first}\n\nРучная запись`),
   );
   expect(result.current.values.previousTransfusionsAutoSourceText).toBe(source);
+  expect(result.current.displayValues.previousTransfusions).toBe(`${first}\n\nРучная запись`);
   act(() => result.current.saveValues({ startTime: '12:00' }));
   await waitFor(() =>
-    expect(result.current.values.previousTransfusions).toBe(`${source}\n\nРучная запись`),
+    expect(result.current.values.previousTransfusions).toBe(`${later}\n${first}\n\nРучная запись`),
   );
   act(() => result.current.saveValues({ startTime: '11:59' }));
   await waitFor(() =>

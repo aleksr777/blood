@@ -1,5 +1,6 @@
 import ui from '../../styles/ui';
 import type { SavedDocumentControls } from './use-document-state';
+import { savedRecordDateTime } from './archive-record-date-time';
 import styles from './saved-document-bar.module.css';
 
 export const SavedDocumentBar = ({
@@ -13,12 +14,22 @@ export const SavedDocumentBar = ({
 }) => {
   if (!document.record) return null;
   const editing = document.mode === 'edit';
+  const savedAt = savedRecordDateTime(document.record);
   return (
     <div
       className={`${ui.infoNotice} ${styles.bar}`}
       aria-label={`${editing ? 'Редактирование' : 'Просмотр'}: ${title}`}
     >
-      <strong>{title}</strong>
+      <div className={styles.documentInfo}>
+        <strong>{title}</strong>
+        {savedAt ? (
+          <span className={styles.savedAt}>
+            Сохранено: <time dateTime={savedAt.value}>{savedAt.label}</time>
+          </span>
+        ) : (
+          <span className={styles.savedAt}>Дата сохранения не указана</span>
+        )}
+      </div>
       <div className={styles.actions}>
         {editing ? (
           <button

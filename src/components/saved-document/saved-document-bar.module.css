@@ -15,9 +15,20 @@
   justify-content: flex-end;
 }
 
-.bar > strong {
+.documentInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
   min-width: 0;
+}
+
+.documentInfo > strong {
   overflow-wrap: anywhere;
+}
+
+.savedAt {
+  color: var(--ui-text-muted);
+  font-size: 0.875rem;
 }
 
 @media (max-width: 680px) {

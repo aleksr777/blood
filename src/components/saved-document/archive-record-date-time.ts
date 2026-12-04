@@ -2,12 +2,15 @@ import { isClockTime, isIsoDate, transfusionOrderKey } from '../../domain/date-t
 import type { ProtocolRecord } from '../../storage/repositories/recipients';
 import { formatDate } from '../transfusion-protocol/protocol-types';
 
-type SavedRecord = { id: number; createdAt: number; updatedAt: number };
+type SavedRecord = { id: number; createdAt?: number; updatedAt?: number };
 
 export const savedRecordTimestamp = ({ updatedAt, createdAt }: SavedRecord) =>
   [updatedAt, createdAt].find(
     (timestamp) =>
-      Number.isFinite(timestamp) && timestamp > 0 && !Number.isNaN(new Date(timestamp).getTime()),
+      typeof timestamp === 'number' &&
+      Number.isFinite(timestamp) &&
+      timestamp > 0 &&
+      !Number.isNaN(new Date(timestamp).getTime()),
   ) ?? 0;
 
 export const savedRecordDateTime = (record: SavedRecord) => {

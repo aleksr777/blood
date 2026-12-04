@@ -137,6 +137,7 @@ export const ProtocolEditorModal = ({
         {blockId === 'general' ? (
           <>
             <PatientDetailsFields
+              displayOnly
               values={{ ...draft, recipientId: values.recipientId }}
               onChange={changeValues}
               savedDocument={savedDocument}

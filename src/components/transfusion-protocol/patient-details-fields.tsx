@@ -1,6 +1,7 @@
 import type { RecipientRecord } from '../../storage/repositories/recipients';
 import { FormInput } from '../form-input/form-input';
 import { PatientDetailsControls } from './patient-details-controls';
+import { PatientDetailsSummary } from './patient-details-summary';
 import { RecipientField } from './recipient-field';
 import { hasSelectedRecipient } from './recipient-selection';
 import type { ProtocolValues } from './protocol-types';
@@ -14,6 +15,7 @@ type Props = {
   ageReferenceDate?: string;
   nameLabel?: string;
   requireSelection?: boolean;
+  displayOnly?: boolean;
   onOpenRecipients?: () => void;
   onSelectRecipient?: (recipient: RecipientRecord) => void | boolean | Promise<void | boolean>;
 };
@@ -26,9 +28,22 @@ export const PatientDetailsFields = ({
   ageReferenceDate,
   nameLabel = 'Фамилия, имя, отчество реципиента',
   requireSelection = false,
+  displayOnly = false,
   onOpenRecipients,
   onSelectRecipient,
 }: Props) => {
+  if (displayOnly) {
+    return (
+      <PatientDetailsSummary
+        values={values}
+        savedDocument={savedDocument}
+        archivedAge={archivedAge}
+        ageReferenceDate={ageReferenceDate}
+        onOpenRecipients={onOpenRecipients}
+        onSelectRecipient={onSelectRecipient}
+      />
+    );
+  }
   const needsRecipient = requireSelection && !hasSelectedRecipient(values.recipientId);
   const change = (name: string, value: string) => {
     if (!needsRecipient) onChange({ [name]: value });

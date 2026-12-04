@@ -76,7 +76,12 @@ it('открывает одно окно для граф 1–5 с данными
   expect(dialog.getByText('Диагноз')).toBeTruthy();
   expect(dialog.getByText('№ медицинской карты')).toBeTruthy();
   expect(dialog.getByText('Отделение')).toBeTruthy();
-  expect(dialog.getByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' })).toBeTruthy();
+  expect(dialog.getByText('Иванов Иван Иванович')).toBeTruthy();
+  expect(dialog.getByText('15.01.1980')).toBeTruthy();
+  expect(dialog.getByText('Анемия')).toBeTruthy();
+  expect(
+    dialog.getByRole('group', { name: 'Данные реципиента' }).querySelector('input, textarea'),
+  ).toBeNull();
 });
 
 it('не позволяет заполнять заявку в окне данных без выбранного реципиента', () => {
@@ -89,7 +94,9 @@ it('не позволяет заполнять заявку в окне данн
   const dialog = within(screen.getByRole('dialog', { name: 'Данные реципиента' }));
   expect(dialog.getByRole('status').textContent).toContain('Выберите реципиента');
   expect(dialog.queryByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' })).toBeNull();
-  expect(dialog.getByLabelText('Дата рождения').matches(':disabled')).toBe(true);
+  expect(
+    dialog.getByRole('group', { name: 'Данные реципиента' }).querySelector('input, textarea'),
+  ).toBeNull();
   expect(dialog.queryByRole('group', { name: 'Группа крови и антигены реципиента' })).toBeNull();
   expect(dialog.getByRole('button', { name: 'Новый реципиент' })).toBeTruthy();
   expect(dialog.getByRole('button', { name: 'Реципиенты' })).toBeTruthy();

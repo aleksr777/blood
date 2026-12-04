@@ -32,6 +32,7 @@ export const IndividualSelectionRecipientModal = ({
       <div className={styles.topContent}>{topContent}</div>
     )}
     <PatientDetailsFields
+      displayOnly
       requireSelection
       savedDocument={savedDocument}
       values={values}

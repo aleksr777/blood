@@ -84,10 +84,43 @@
   gap: 0.9rem 1.1rem;
 }
 
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+  margin: 0;
+}
+
+.summaryItem {
+  min-width: 0;
+  border-bottom: 1px solid var(--ui-border);
+  padding: 0.65rem 0;
+}
+
+.summaryWide {
+  grid-column: 1 / -1;
+}
+
+.summaryItem dt {
+  color: var(--ui-text-muted);
+  font-size: var(--ui-font-small);
+}
+
+.summaryItem dd {
+  margin: 0.2rem 0 0;
+  color: var(--ui-text-strong);
+  font-size: var(--ui-font-control);
+  font-weight: 600;
+  line-height: var(--ui-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 680px) {
   .grid,
   .patientFields,
-  .details {
+  .details,
+  .summary {
     grid-template-columns: 1fr;
   }
 

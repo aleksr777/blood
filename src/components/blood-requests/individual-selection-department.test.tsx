@@ -93,12 +93,13 @@ it('opens the recipient dialog with examination inputs from the blood group row'
   ).toBeNull();
 });
 
-it('edits the organization name and patient data in one dialog', () => {
+it('edits the organization name and displays patient data in the same dialog', () => {
   render(<IndividualSelectionDirection />);
   fireEvent.click(screen.getAllByText('Наименование ЛПУ:')[0]);
   const dialog = screen.getByRole('dialog', { name: 'Данные реципиента' });
   expect(within(dialog).getByRole('textbox', { name: 'Наименование ЛПУ' })).toBeTruthy();
-  expect(within(dialog).getByRole('textbox', { name: 'Отделение' })).toBeTruthy();
+  expect(within(dialog).getByText('Отделение')).toBeTruthy();
+  expect(within(dialog).queryByRole('textbox', { name: 'Отделение' })).toBeNull();
   expect(within(dialog).queryByRole('group', { name: 'Анамнез реципиента' })).toBeNull();
   expect(screen.queryByRole('dialog', { name: 'Медицинская организация' })).toBeNull();
 });

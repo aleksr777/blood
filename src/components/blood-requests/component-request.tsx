@@ -27,6 +27,7 @@ import {
 } from '../../storage/repositories/recipients';
 import { SiteNavigation } from '../site-navigation/site-navigation';
 import { RecipientDatabaseModal } from '../transfusion-protocol/recipient-database-modal';
+import { resetRecipientFieldDialogState } from '../transfusion-protocol/recipient-field-session';
 import { formatRecipientAge } from '../transfusion-protocol/recipient-demographics';
 import { formatObstetricHistory } from '../transfusion-protocol/recipient-history-model';
 import { formatRecipientAntigens } from '../transfusion-protocol/recipient-examination-model';
@@ -259,7 +260,9 @@ export const ComponentRequest = () => {
     'footer',
   ]);
   const setEditor = (next: Editor) => {
-    if (next === null || !documentState.isReadOnly()) setEditorState(next);
+    if (next !== null && documentState.isReadOnly()) return;
+    if (next === 'recipient' && editor !== 'recipient') resetRecipientFieldDialogState();
+    setEditorState(next);
   };
   const savedList = useSavedDocumentList({
     kind: 'component-request',

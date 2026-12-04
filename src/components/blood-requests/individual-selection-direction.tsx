@@ -64,6 +64,7 @@ import { RequestEditorModal, type RequestEditorField } from './request-editor-mo
 import { formatDoseQuantity, sanitizeDoseQuantity } from './dose-quantity';
 import { restoreRequestDraft } from './request-draft-values';
 import { useRequestWindowState } from './use-request-window-state';
+import { resetRecipientFieldDialogState } from '../transfusion-protocol/recipient-field-session';
 import {
   normalizeDirectionIndications,
   visibleDirectionComponentValues,
@@ -259,7 +260,9 @@ export const IndividualSelectionDirection = () => {
     'footer',
   ]);
   const setEditor = (next: Editor) => {
-    if (next === null || !documentState.isReadOnly()) setEditorState(next);
+    if (next !== null && documentState.isReadOnly()) return;
+    if (next === 'recipient' && editor !== 'recipient') resetRecipientFieldDialogState();
+    setEditorState(next);
   };
   const savedList = useSavedDocumentList({
     kind: 'individual-selection-direction',

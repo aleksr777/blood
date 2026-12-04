@@ -14,6 +14,7 @@ import type { ProtocolValues } from './protocol-types';
 import styles from './recipient-field.module.css';
 import { isBoolean, useSessionState } from '../workspace-session/use-session-state';
 import { isRecipientRecord } from './recipient-session';
+import { recipientFieldSessionKey } from './recipient-field-session';
 
 type Props = {
   value: string;
@@ -33,12 +34,12 @@ export const RecipientField = ({
   onOpenRecipients,
 }: Props) => {
   const [newRecipientOpen, setNewRecipientOpen] = useSessionState(
-    `blood:ui:recipient-field:new:${window.location.hash}`,
+    recipientFieldSessionKey('new'),
     false,
     isBoolean,
   );
   const [editingRecipient, setEditingRecipient] = useSessionState<RecipientRecord | null>(
-    `blood:ui:recipient-field:edit:${window.location.hash}`,
+    recipientFieldSessionKey('edit'),
     null,
     isRecipientRecord,
   );

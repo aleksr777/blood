@@ -75,7 +75,7 @@ it.each(['donor', 'indications'] as const)(
     expect(dialog.querySelector('fieldset[data-component-dependent]')).toBeNull();
     fireEvent.change(name, { target: { value: '   ' } });
     expect(dialog.querySelector('fieldset[data-component-dependent]')).toBeNull();
-    fireEvent.change(name, { target: { value: 'Эритроцитная взвесь' } });
+    fireEvent.change(name, { target: { value: 'Свой эритроцитный компонент' } });
     const indications = screen.getByText('Показания к трансфузии');
     const donor = screen.getByText('Данные гемакона');
     expect(isBefore(indications, donor)).toBe(true);
@@ -92,7 +92,7 @@ it.each(['donor', 'indications'] as const)(
       expect.objectContaining({
         componentGroup: '',
         indicationComponent: '',
-        componentName: 'Эритроцитная взвесь',
+        componentName: 'Свой эритроцитный компонент',
         lastSelectedComponentGroup: 'erythrocytes',
       }),
     );

@@ -141,12 +141,10 @@
   border-radius: 1mm;
   padding: 0 2mm;
   cursor: pointer;
-  transition: background-color var(--ui-motion-fast) ease;
 }
 
 .fillSection:focus-visible {
-  background: var(--ui-accent-soft);
-  outline: none;
+  outline: 1px solid var(--ui-accent);
 }
 
 .fillSectionInactive {
@@ -308,26 +306,6 @@
 
 .adaptiveText {
   font-weight: 400;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .fillSection:not(.fillSectionInactive):hover {
-    background: var(--ui-accent-soft);
-  }
-
-  .fillSection:not(.fillSectionInactive):hover .adaptiveLabel {
-    background: var(--ui-accent-soft);
-  }
-
-  .sheetWrap[data-recipient-hovered='true'] [data-recipient-group],
-  .sheetWrap[data-recipient-hovered='true'] [data-recipient-group] .adaptiveLabel {
-    background: var(--ui-accent-soft);
-  }
-
-  .sheetWrap[data-history-hovered='true'] [data-history-group],
-  .sheetWrap[data-history-hovered='true'] [data-history-group] .adaptiveLabel {
-    background: var(--ui-accent-soft);
-  }
 }
 
 @media (max-width: 900px) {

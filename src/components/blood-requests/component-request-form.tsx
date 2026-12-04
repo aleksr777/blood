@@ -7,7 +7,7 @@ import { ComponentRequestIssuedPage } from './component-request-issued-page';
 import { ComponentRequestIndication } from './component-request-indication';
 import { REQUEST_FORM_HEADERS } from './component-request-form-headers';
 import { visibleRequestComponentValues } from './component-request-form-values';
-import * as groupHighlight from './component-request-group-highlight';
+import { GroupedPaper } from '../grouped-paper/grouped-paper';
 import styles from './component-request-form.module.css';
 
 export type ComponentRequestFormValues = {
@@ -50,9 +50,8 @@ const DISPLAY_CARE_FORM: Record<string, string> = {
 const columns = [17, 7, 6, 6, 10, 10, 8, 8, 6, 7, 7, 8];
 export const ComponentRequestForm = ({ values, examination, readOnly, onEdit }: Props) => {
   const edit = (section: Section) => ({
-    className: `${styles.editable} ${section === 'recipient' ? styles.recipientCell : ''} ${section === 'component' ? styles.componentCell : ''} ${readOnly ? styles.readOnly : ''}`,
-    'data-request-group':
-      !readOnly && (section === 'recipient' || section === 'component') ? section : undefined,
+    className: `${styles.editable} ${readOnly ? styles.readOnly : ''}`,
+    'data-cell-group': section,
     role: readOnly ? undefined : ('button' as const),
     tabIndex: readOnly ? -1 : 0,
     onClick: () => !readOnly && onEdit(section),
@@ -74,7 +73,7 @@ export const ComponentRequestForm = ({ values, examination, readOnly, onEdit }: 
   const physician = values.doctorName;
   const component = visibleRequestComponentValues(values);
   return (
-    <div className={styles.wrap} data-document-paper>
+    <GroupedPaper className={styles.wrap} readOnly={readOnly}>
       <section
         className={`${styles.paper} ${styles.pageOne}`}
         aria-label="Заявка, приложение № 17 к приказу № 447н, страница 1"
@@ -123,14 +122,7 @@ export const ComponentRequestForm = ({ values, examination, readOnly, onEdit }: 
             </tbody>
           </table>
         </div>
-        <table
-          className={styles.dataTable}
-          aria-label="Графы 1–12 заявки"
-          onMouseOver={groupHighlight.highlightRequestGroup}
-          onMouseLeave={groupHighlight.clearRequestGroupHover}
-          onFocusCapture={groupHighlight.focusRequestGroup}
-          onBlurCapture={groupHighlight.blurRequestGroup}
-        >
+        <table className={styles.dataTable} aria-label="Графы 1–12 заявки">
           <colgroup>
             {columns.map((width, index) => (
               <col key={index} style={{ width: `${width}%` }} />
@@ -223,6 +215,6 @@ export const ComponentRequestForm = ({ values, examination, readOnly, onEdit }: 
       >
         <ComponentRequestIssuedPage doctorName={physician} footerEdit={edit('footer')} />
       </section>
-    </div>
+    </GroupedPaper>
   );
 };

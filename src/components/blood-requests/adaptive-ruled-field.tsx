@@ -58,7 +58,11 @@ export const AdaptiveRuledField = ({
   const content = wrapSentences ? <SentenceWrappedText value={value} /> : value;
   const inlineContent = (
     <>
-      {label && <span className={styles.adaptiveLabel}>{label}</span>}
+      {label && (
+        <span data-group-label className={styles.adaptiveLabel}>
+          {label}
+        </span>
+      )}
       {value && <span className={styles.adaptiveText}> {content}</span>}
     </>
   );

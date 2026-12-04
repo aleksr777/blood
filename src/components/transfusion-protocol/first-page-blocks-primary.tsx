@@ -16,7 +16,7 @@ const formatRh = (value?: string) => {
 export const GeneralBlock = ({ values, onOpenBlock, part }: ChunkProps) => (
   <tbody
     className="fill-block"
-    data-protocol-block="general"
+    data-cell-group="general"
     data-protocol-chunk={`general:${part}`}
     onClick={() => onOpenBlock('general')}
   >
@@ -65,7 +65,7 @@ export const GeneralBlock = ({ values, onOpenBlock, part }: ChunkProps) => (
 export const ExaminationBlock = ({ values, onOpenBlock, part }: ChunkProps) => (
   <tbody
     className="fill-block"
-    data-protocol-block="examination"
+    data-cell-group="examination"
     data-protocol-chunk={`examination:${part}`}
     onClick={() => onOpenBlock('examination')}
   >

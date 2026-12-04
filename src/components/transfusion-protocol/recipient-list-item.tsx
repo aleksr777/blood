@@ -1,4 +1,5 @@
 import { AnimatedReveal } from '../animated-reveal/animated-reveal';
+import { useState } from 'react';
 import type { RecipientRecord } from '../../storage/repositories/recipients';
 import styles from './recipient-database.module.css';
 
@@ -20,6 +21,18 @@ export const RecipientListItem = ({
   onDisconnectRecipient,
 }: Props) => {
   const onAction = current ? onDisconnectRecipient : onUseRecipient;
+  const [selectionError, setSelectionError] = useState('');
+
+  const selectAsCurrent = async () => {
+    setSelectionError('');
+    try {
+      if ((await onUseRecipient?.(recipient)) === false)
+        setSelectionError('Не удалось выбрать реципиента. Повторите попытку.');
+    } catch (error) {
+      console.error('Не удалось выбрать реципиента:', error);
+      setSelectionError('Не удалось выбрать реципиента. Повторите попытку.');
+    }
+  };
 
   return (
     <div className={styles.person} data-recipient-id={recipient.id} data-selected={selected}>
@@ -27,7 +40,10 @@ export const RecipientListItem = ({
         type="button"
         className={styles.personSelect}
         aria-pressed={selected}
-        onClick={() => onSelect(recipient)}
+        onClick={() => {
+          setSelectionError('');
+          onSelect(recipient);
+        }}
       >
         <span className={styles.personName}>{recipient.fullName}</span>
         <span className={styles.meta}>
@@ -42,12 +58,20 @@ export const RecipientListItem = ({
             <button
               type="button"
               className={current ? styles.cancelSelection : styles.action}
-              onClick={() => onAction(recipient)}
+              onClick={() => {
+                if (current) void onDisconnectRecipient?.(recipient);
+                else void selectAsCurrent();
+              }}
             >
               {current ? 'Отменить выбор' : 'Выбрать'}
             </button>
           </div>
         </AnimatedReveal>
+      )}
+      {selectionError && (
+        <p className={styles.selectionError} role="alert">
+          {selectionError}
+        </p>
       )}
     </div>
   );

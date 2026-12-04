@@ -71,7 +71,8 @@ it('returns to registration recipient data after the recipient list closes', asy
   expect(
     within(source).queryByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' }),
   ).toBeNull();
-  expect(within(source).getByLabelText('Дата рождения').matches(':disabled')).toBe(true);
+  expect(within(source).queryByText('Дата рождения')).toBeNull();
+  expect(within(source).getByRole('button', { name: 'Новый реципиент' })).toBeTruthy();
   fireEvent.click(within(source).getByRole('button', { name: 'Реципиенты' }));
   expect(screen.queryByRole('dialog', { name: 'Данные реципиента' })).toBeNull();
   fireEvent.click(

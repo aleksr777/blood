@@ -19,7 +19,7 @@ it('places age after birth date and groups the transfusion date and times', () =
   render(
     <ProtocolEditorModal
       blockId="general"
-      values={{}}
+      values={{ recipientId: '7', recipientName: 'Иванов', recipientBirthDate: '1980-01-02' }}
       bloodGroupWarning=""
       bloodGroupWarningDismissible={false}
       onDismissBloodGroupWarning={vi.fn()}
@@ -34,14 +34,12 @@ it('places age after birth date and groups the transfusion date and times', () =
     />,
   );
   const recipient = screen.getByRole('group', { name: 'Данные реципиента' });
-  const recipientFields = recipient.querySelector('legend + div')?.children;
-  expect(recipientFields?.[0].parentElement?.classList.contains(patientStyles.grid)).toBe(true);
-  const patientFields = recipientFields?.[1].children;
-  expect(recipientFields?.[1].classList.contains(patientStyles.patientFields)).toBe(true);
-  expect(patientFields?.[0].textContent).toContain('Дата рождения');
-  expect(patientFields?.[1].textContent).toContain('Возраст');
-  expect(patientFields?.[2].textContent).toContain('Пол');
-  expect(within(recipient).getByLabelText('Диагноз')).toBeTruthy();
+  const summary = recipient.querySelector('dl');
+  expect(summary?.classList.contains(patientStyles.summary)).toBe(true);
+  expect(
+    Array.from(summary?.querySelectorAll('dt') ?? [], (term) => term.textContent).slice(0, 4),
+  ).toEqual(['Фамилия, имя, отчество', 'Дата рождения', 'Возраст', 'Пол']);
+  expect(within(recipient).queryByRole('textbox')).toBeNull();
   const group = screen.getByRole('group', { name: 'Данные трансфузии' });
   const labels = ['Дата трансфузии', 'Время начала трансфузии', 'Время окончания трансфузии'];
   const fields = labels.map((text) => within(group).getByText(text).closest('label'));

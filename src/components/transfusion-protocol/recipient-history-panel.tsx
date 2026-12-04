@@ -16,6 +16,10 @@ import { RecipientRecordList } from './recipient-record-list';
 import { TransfusionRecordSummary } from '../transfusion-record-summary/transfusion-record-summary';
 import { RegistrationRecordSummary } from '../transfusion-registration/registration-record-summary';
 import { BloodRequestRecordSummary } from '../blood-requests/blood-request-record-summary';
+import {
+  compareProtocolRecords,
+  compareSavedRecords,
+} from '../saved-document/archive-record-date-time';
 import { formatRecipientAge } from './recipient-demographics';
 import styles from './recipient-database.module.css';
 
@@ -36,17 +40,14 @@ type Props = {
   onDeleteRegistrationRecord: (record: RegistrationRecord) => void;
   onDeleteBloodRequestRecord: (record: BloodRequestRecord) => void;
 };
-
 type RecordCategory =
   'protocols' | 'registrations' | 'individual-selection-directions' | 'component-requests';
-
 const CATEGORY_BY_KIND: Record<SavedDocumentKind, RecordCategory> = {
   protocol: 'protocols',
   registration: 'registrations',
   'individual-selection-direction': 'individual-selection-directions',
   'component-request': 'component-requests',
 };
-
 export const RecipientHistoryPanel = ({
   initialList,
   recipient,
@@ -82,7 +83,6 @@ export const RecipientHistoryPanel = ({
         .filter(Boolean)
         .join(' · ')
     : '';
-
   useEffect(() => {
     setCategory(restoredCategory);
   }, [recipient?.id, restoredCategory]);
@@ -203,14 +203,14 @@ export const RecipientHistoryPanel = ({
                 }
                 records={
                   category === 'protocols'
-                    ? records.map((record) => ({
+                    ? [...records].sort(compareProtocolRecords).map((record) => ({
                         id: record.id,
                         summary: <TransfusionRecordSummary values={record.values} />,
                         onOpen: (mode: SavedDocumentMode) => onOpenRecord(record, recipient, mode),
                         onDelete: () => onDeleteRecord(record),
                       }))
                     : category === 'registrations'
-                      ? registrationRecords.map((record) => ({
+                      ? [...registrationRecords].sort(compareSavedRecords).map((record) => ({
                           id: record.id,
                           summary: (
                             <RegistrationRecordSummary record={record} protocols={records} />
@@ -219,7 +219,7 @@ export const RecipientHistoryPanel = ({
                             onOpenRegistrationRecord(record, recipient, mode),
                           onDelete: () => onDeleteRegistrationRecord(record),
                         }))
-                      : requestRecords.map((record) => ({
+                      : [...requestRecords].sort(compareSavedRecords).map((record) => ({
                           id: record.id,
                           summary: <BloodRequestRecordSummary record={record} />,
                           onOpen: (mode: SavedDocumentMode) => requestOpen(record, recipient, mode),

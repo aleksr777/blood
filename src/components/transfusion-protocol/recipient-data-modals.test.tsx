@@ -45,17 +45,21 @@ const fill = () => {
   fireEvent.change(screen.getByLabelText('Дата рождения'), { target: { value: '1990-02-03' } });
 };
 
-it('creates a recipient with the same complete data form and passes all entered profile fields', async () => {
+it('creates a recipient with only visible details and discards hidden data from an old draft', async () => {
   const onCreate = vi.fn();
   const onClose = vi.fn();
+  window.sessionStorage.setItem(
+    `blood:ui:recipient-new:${window.location.hash}`,
+    JSON.stringify({ recipientAbo: 'A(II)', recipientPregnanciesCount: '3' }),
+  );
   render(<RecipientNewModal onCreate={onCreate} onExisting={vi.fn()} onClose={onClose} />);
   expect(screen.getByRole('dialog', { name: 'Новый реципиент' })).toBeTruthy();
+  expect(
+    screen.queryByRole('group', { name: 'Данные медицинского обследования реципиента' }),
+  ).toBeNull();
+  expect(screen.queryByRole('group', { name: 'Анамнез реципиента' })).toBeNull();
   fill();
   fireEvent.click(screen.getByRole('radio', { name: 'Женский' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Группа крови AB0' }));
-  fireEvent.click(screen.getByRole('option', { name: 'A(II)' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Резус-принадлежность' }));
-  fireEvent.click(screen.getByRole('option', { name: 'Rh(-)' }));
   fireEvent.click(screen.getByRole('button', { name: 'Создать' }));
   await waitFor(() =>
     expect(onCreate).toHaveBeenCalledWith(
@@ -64,15 +68,13 @@ it('creates a recipient with the same complete data form and passes all entered 
         recipientName: existing.fullName,
         recipientBirthDate: '1990-02-03',
         recipientSex: 'Женский',
-        recipientAbo: 'A(II)',
-        recipientRh: 'Rh(-)',
-        recipientPregnanciesCount: '0',
       }),
     ),
   );
+  expect(onCreate.mock.calls[0][1]).not.toHaveProperty('recipientAbo');
+  expect(onCreate.mock.calls[0][1]).not.toHaveProperty('recipientPregnanciesCount');
   expect(onClose).toHaveBeenCalledOnce();
 });
-
 it('keeps the full draft when reviewing name matches before creating a separate recipient', async () => {
   state.find.mockResolvedValue([existing]);
   const onCreate = vi.fn();
@@ -91,7 +93,6 @@ it('keeps the full draft when reviewing name matches before creating a separate 
     ),
   );
 });
-
 it('uses a matching card without applying the new draft to that recipient', async () => {
   state.find.mockResolvedValue([existing]);
   const onCreate = vi.fn();

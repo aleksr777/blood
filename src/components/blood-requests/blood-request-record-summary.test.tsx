@@ -18,7 +18,7 @@ const record = (
 });
 
 it.each(['component-request', 'individual-selection-direction'] as const)(
-  'shows the saved component and direction date without time for %s',
+  'shows the saved component and last save date and time for %s',
   (kind) => {
     render(
       <BloodRequestRecordSummary
@@ -30,13 +30,13 @@ it.each(['component-request', 'individual-selection-direction'] as const)(
       />,
     );
     expect(screen.getByText('Эритроцитная взвесь лейкоредуцированная')).toBeDefined();
-    expect(screen.getByText('30.10.2026').getAttribute('datetime')).toBe('2026-10-30');
-    expect(screen.queryByText(/18:15|21:45|Врач из сохранённого бланка/)).toBeNull();
+    expect(screen.getByText('30.10.2026 21:45').getAttribute('datetime')).toBe('2026-10-30T21:45');
+    expect(screen.queryByText(/18:15|Врач из сохранённого бланка/)).toBeNull();
   },
 );
 
 it.each(['component-request', 'individual-selection-direction'] as const)(
-  'does not replace an absent component with group names or invent a date in %s',
+  'does not replace an absent component with group names or use an absent direction date in %s',
   (kind) => {
     const { container } = render(
       <BloodRequestRecordSummary
@@ -48,7 +48,7 @@ it.each(['component-request', 'individual-selection-direction'] as const)(
       />,
     );
     expect(screen.getByText('Требуемый компонент не указан')).toBeDefined();
-    expect(container.querySelector('time')).toBeNull();
+    expect(container.querySelector('time')?.textContent).toBe('30.10.2026 21:45');
   },
 );
 
@@ -61,6 +61,6 @@ it.each(['component-request', 'individual-selection-direction'] as const)(
       />,
     );
     expect(screen.getByText('Требуемый компонент не указан')).toBeDefined();
-    expect(container.querySelector('time')).toBeNull();
+    expect(container.querySelector('time')?.textContent).toBe('30.10.2026 21:45');
   },
 );

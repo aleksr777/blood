@@ -1,12 +1,10 @@
 import type { BloodRequestRecord } from '../../storage/repositories/recipients';
-import { isIsoDate } from '../../domain/date-time';
+import { savedRecordDateTime } from '../saved-document/archive-record-date-time';
 import { savedDocumentTitle } from '../saved-document/saved-document-title';
-import { formatDate } from '../transfusion-protocol/protocol-types';
 import styles from '../record-summary/record-summary.module.css';
 
 export const BloodRequestRecordSummary = ({ record }: { record: BloodRequestRecord }) => {
-  const dateValue = record.values.directionDate;
-  const date = typeof dateValue === 'string' ? dateValue.split('T')[0] : '';
+  const savedAt = savedRecordDateTime(record);
   const component = record.values.requiredComponent;
   const componentName = typeof component === 'string' ? component.trim() : '';
 
@@ -14,10 +12,14 @@ export const BloodRequestRecordSummary = ({ record }: { record: BloodRequestReco
     <span className={styles.content}>
       <span className={styles.topLine}>
         <strong>{savedDocumentTitle(record.kind, {})}</strong>
-        {isIsoDate(date) && (
+        {savedAt ? (
           <span>
-            <time dateTime={date}>{formatDate(date)}</time>
+            <time dateTime={savedAt.value} aria-label={`Сохранён: ${savedAt.label}`}>
+              {savedAt.label}
+            </time>
           </span>
+        ) : (
+          <span>Дата сохранения не указана</span>
         )}
       </span>
       <span className={styles.components}>

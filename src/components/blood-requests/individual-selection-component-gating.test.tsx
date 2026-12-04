@@ -61,7 +61,7 @@ it('скрывает количество и показания в направ�
     name: 'Наименование компонента донорской крови',
   });
   expect(dependentFields()).toBeNull();
-  fireEvent.change(name, { target: { value: 'Плазма' } });
+  fireEvent.change(name, { target: { value: 'Свой компонент' } });
   expect(dependentFields()).toBeTruthy();
   const quantity = screen.getByRole('spinbutton', { name: 'Количество доз' }) as HTMLInputElement;
   expect(
@@ -70,7 +70,7 @@ it('скрывает количество и показания в направ�
   fireEvent.change(quantity, { target: { value: '2' } });
   fireEvent.change(name, { target: { value: '   ' } });
   expect(dependentFields()).toBeNull();
-  fireEvent.change(name, { target: { value: 'Плазма' } });
+  fireEvent.change(name, { target: { value: 'Свой компонент' } });
   expect(
     (screen.getByRole('spinbutton', { name: 'Количество доз' }) as HTMLInputElement).value,
   ).toBe('2');

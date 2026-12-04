@@ -1,3 +1,5 @@
+import { activateOnKeyboard } from '../blood-requests/request-common';
+import { GroupedPaper } from '../grouped-paper/grouped-paper';
 import { RuledText } from '../ruled-text/ruled-text';
 import { AnimatedMessage } from '../animated-reveal/animated-message';
 import { SavedDocumentPage } from '../saved-document/saved-document-page';
@@ -419,7 +421,7 @@ export const TransfusionRegistration = () => {
         </div>
       </header>
 
-      <div className="registration-sheet-wrap" data-document-paper>
+      <GroupedPaper className="registration-sheet-wrap" readOnly={documentState.readOnly}>
         <section className="registration-sheet" aria-label="Лист регистрации трансфузии">
           <div className="registration-legal-reference">
             <div>Учетная форма № 003/у</div>
@@ -435,16 +437,15 @@ export const TransfusionRegistration = () => {
 
           <div
             className="registration-patient-details"
+            data-cell-group="recipient"
             role={documentState.readOnly ? undefined : 'button'}
             tabIndex={documentState.readOnly ? -1 : 0}
             aria-label="Данные реципиента. Нажмите для заполнения"
             onClick={() => !documentState.readOnly && setPatientDetailsOpen(true)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                if (!documentState.readOnly) setPatientDetailsOpen(true);
-              }
-            }}
+            onKeyDown={(event) =>
+              !documentState.readOnly &&
+              activateOnKeyboard(event, () => setPatientDetailsOpen(true))
+            }
           >
             <div className="registration-patient-line registration-patient-line--name">
               <span>Фамилия, имя, отчество (при наличии):</span>
@@ -485,16 +486,14 @@ export const TransfusionRegistration = () => {
 
           <div
             className="registration-table-section"
+            data-cell-group="transfusions"
             role={documentState.readOnly ? undefined : 'button'}
             tabIndex={documentState.readOnly ? -1 : 0}
             aria-label="Таблица регистрации трансфузий. Нажмите для заполнения"
             onClick={() => !documentState.readOnly && setTableEditorOpen(true)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                if (!documentState.readOnly) setTableEditorOpen(true);
-              }
-            }}
+            onKeyDown={(event) =>
+              !documentState.readOnly && activateOnKeyboard(event, () => setTableEditorOpen(true))
+            }
           >
             <table className="registration-table">
               <colgroup>
@@ -556,7 +555,7 @@ export const TransfusionRegistration = () => {
             </table>
           </div>
         </section>
-      </div>
+      </GroupedPaper>
 
       {tableEditorOpen && !documentState.readOnly && (
         <RegistrationTransfusionsModal

@@ -8,7 +8,7 @@ import { visibleDirectionComponentValues } from './direction-indications';
 
 afterEach(cleanup);
 
-it('omits request component columns until the selected group has a code and a name', () => {
+it('prints request component fields when the group and its visible input are filled', () => {
   const values = {
     ...request,
     indicationValues: { componentGroup: 'erythrocytes' },
@@ -22,11 +22,11 @@ it('omits request component columns until the selected group has a code and a na
       onEdit={() => {}}
     />
   );
-  const { rerender } = render(form(''));
+  const { rerender } = render(form('', ''));
   const cells = () =>
     screen.getByRole('table', { name: 'Графы 1–12 заявки' }).querySelectorAll('tbody td');
   for (const name of ['', '   ']) {
-    rerender(form(name));
+    rerender(form(name, '   '));
     expect(
       Array.from(cells())
         .slice(5, 10)
@@ -35,14 +35,11 @@ it('omits request component columns until the selected group has a code and a na
   }
   expect(cells()[0].textContent).toContain(request.recipientName);
   expect(values.componentCode).toBe('ЭВ-Л');
-  for (const code of ['', '   ']) {
-    rerender(form(request.requiredComponent, code));
-    expect(
-      Array.from(cells())
-        .slice(5, 10)
-        .every((cell) => cell.textContent === ''),
-    ).toBe(true);
-  }
+  rerender(form('Свой компонент', ''));
+  expect(cells()[5].textContent).toContain('Свой компонент');
+  expect(cells()[6].textContent).toContain('2');
+  rerender(form('', 'МОЙ-1'));
+  expect(cells()[5].textContent).toContain('МОЙ-1');
   rerender(form(request.requiredComponent));
   expect(cells()[5].textContent).toContain('ЭВ-Л');
   expect(cells()[6].textContent).toContain('2');

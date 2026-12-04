@@ -25,7 +25,7 @@ const openRecipientListAndReturn = (title: string) => {
 
 it('returns to general transfusion data after closing the recipient list', () => {
   renderApp();
-  fireEvent.click(document.querySelector('[data-protocol-block="general"]')!);
+  fireEvent.click(document.querySelector('[data-cell-group="general"]')!);
   openRecipientListAndReturn('Общие данные о трансфузии');
 });
 

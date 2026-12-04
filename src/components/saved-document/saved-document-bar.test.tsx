@@ -51,3 +51,48 @@ it.each(['view', 'edit'] as const)(
     expect(document.edit).not.toHaveBeenCalled();
   },
 );
+
+it.each(['view', 'edit'] as const)(
+  'shows the last save time in the %s bar and updates it after saving again',
+  (mode) => {
+    const createdAt = new Date(2026, 9, 29, 12, 0).getTime();
+    const updatedAt = new Date(2026, 9, 30, 21, 45).getTime();
+    const document = {
+      mode,
+      record: { id: 42, recipientId: 7, createdAt, updatedAt },
+      hasChanges: false,
+      edit: vi.fn(),
+      cancel: vi.fn(),
+      close: vi.fn(),
+    };
+    const { rerender } = render(
+      <SavedDocumentBar document={document} title="Лист регистрации трансфузий" />,
+    );
+    const savedTime = screen.getByText('30.10.2026 21:45');
+    expect(savedTime.getAttribute('datetime')).toBe('2026-10-30T21:45');
+    expect(screen.getByText('Сохранено:')).toBeDefined();
+
+    rerender(
+      <SavedDocumentBar
+        document={{ ...document, record: { ...document.record, updatedAt: 0 } }}
+        title="Лист регистрации трансфузий"
+      />,
+    );
+    expect(screen.getByText('29.10.2026 12:00')).toBeDefined();
+  },
+);
+
+it('explains when a legacy saved document has no known save time and hides the bar for a draft', () => {
+  const document = {
+    mode: 'view' as const,
+    record: { id: 42, recipientId: 7 },
+    hasChanges: false,
+    edit: vi.fn(),
+    cancel: vi.fn(),
+    close: vi.fn(),
+  };
+  const { rerender } = render(<SavedDocumentBar document={document} title="Заявка" />);
+  expect(screen.getByText('Дата сохранения не указана')).toBeDefined();
+  rerender(<SavedDocumentBar document={{ ...document, record: null }} title="Заявка" />);
+  expect(screen.queryByText('Дата сохранения не указана')).toBeNull();
+});

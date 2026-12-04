@@ -89,16 +89,6 @@
   font-weight: 400;
 }
 
-.metadata th,
-.metadata td {
-  transition: background-color var(--ui-motion-fast) ease;
-}
-
-.metadataSection:not(.readOnly):focus-visible .metadata th,
-.metadataSection:not(.readOnly):focus-visible .metadata td {
-  background-color: var(--ui-accent-soft);
-}
-
 .dataTable {
   font-size: 7.4pt;
 }
@@ -150,19 +140,11 @@
 
 .editable {
   cursor: pointer;
-  transition: background-color var(--ui-motion-fast) ease;
 }
 
 .editable:focus-visible {
-  background: var(--ui-accent-soft);
   outline: 1px solid var(--ui-accent);
   outline-offset: -1px;
-}
-
-/* Each editing region includes the heading, number and value rows. */
-.dataTable[data-request-focus-group='recipient'] .recipientCell:not(.readOnly),
-.dataTable[data-request-focus-group='component'] .componentCell:not(.readOnly) {
-  background: var(--ui-accent-soft);
 }
 
 .readOnly {
@@ -196,22 +178,6 @@
 
 .signatureAutographCaption {
   grid-column: 3;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .editable:not(.readOnly):hover {
-    background: var(--ui-accent-soft);
-  }
-
-  .dataTable[data-request-hover-group='recipient'] .recipientCell:not(.readOnly),
-  .dataTable[data-request-hover-group='component'] .componentCell:not(.readOnly) {
-    background: var(--ui-accent-soft);
-  }
-
-  .metadataSection:not(.readOnly):hover .metadata th,
-  .metadataSection:not(.readOnly):hover .metadata td {
-    background-color: var(--ui-accent-soft);
-  }
 }
 
 @media (max-width: 1200px) {

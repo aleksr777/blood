@@ -1,7 +1,7 @@
 import { FormCheckbox } from '../form-input/form-input';
 import { useEffect, useMemo, useState } from 'react';
 import { listProtocolRecords, type ProtocolRecord } from '../../storage/repositories/recipients';
-import { transfusionOrderKey } from '../../domain/date-time';
+import { compareProtocolRecords } from '../saved-document/archive-record-date-time';
 import Modal from '../modal/modal';
 import { useRegistrationTableSelection } from './use-registration-table-selection';
 import { LoadingIndicator } from '../loading-indicator/loading-indicator';
@@ -21,13 +21,6 @@ type Props = {
   onApply: (values: ProtocolValues) => void;
   onClose: () => void;
 };
-const formatTime = (record: ProtocolRecord) =>
-  record.values.startTime || record.values.endTime || '';
-const compareRecords = (left: ProtocolRecord, right: ProtocolRecord) =>
-  transfusionOrderKey(left.values.transfusionDate, formatTime(left)).localeCompare(
-    transfusionOrderKey(right.values.transfusionDate, formatTime(right)),
-  ) || left.id - right.id;
-
 export const RegistrationTransfusionsModal = ({ recipientId, values, onApply, onClose }: Props) => {
   const initialRows = useMemo(() => parseRegistrationTransfusionRows(values), [values]);
   const [records, setRecords] = useState<ProtocolRecord[]>([]);
@@ -53,7 +46,7 @@ export const RegistrationTransfusionsModal = ({ recipientId, values, onApply, on
     void listProtocolRecords(recipientId)
       .then((items) => {
         if (!active) return;
-        setRecords([...items].sort(compareRecords));
+        setRecords([...items].sort(compareProtocolRecords));
       })
       .catch((error: unknown) => {
         console.error('Не удалось загрузить протоколы трансфузий:', error);

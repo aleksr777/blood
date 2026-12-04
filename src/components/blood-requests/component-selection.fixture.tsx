@@ -93,7 +93,7 @@ export const navigate = async (name: string, hash: string) => {
   await waitFor(() => expect(document.documentElement.dataset.appPage).toBe(hash));
 };
 export const openProtocol = () => {
-  fireEvent.click(document.querySelector('[data-protocol-block="donor"]')!);
+  fireEvent.click(document.querySelector('[data-cell-group="donor"]')!);
 };
 export const openRequest = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Количество (единицы измерения)' }));

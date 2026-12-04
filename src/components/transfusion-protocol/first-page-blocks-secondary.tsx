@@ -32,7 +32,7 @@ export const HistoryBlock = ({ values, onOpenBlock, part }: ChunkProps) => {
   return (
     <tbody
       className="fill-block"
-      data-protocol-block="history"
+      data-cell-group="history"
       data-protocol-chunk={`history:${part}`}
       onClick={() => onOpenBlock('history')}
     >
@@ -78,7 +78,7 @@ export const HistoryBlock = ({ values, onOpenBlock, part }: ChunkProps) => {
 const DonorBlockContents = ({ values, onOpenBlock, part }: ChunkProps) => (
   <tbody
     className="fill-block"
-    data-protocol-block="donor"
+    data-cell-group="donor"
     data-protocol-chunk={`donor:${part}`}
     onClick={() => onOpenBlock('donor')}
   >
@@ -162,7 +162,7 @@ export const SelectionBlock = ({ values, onOpenBlock, part }: ChunkProps) => {
     <tbody
       className="fill-block"
       data-logical-block="selection"
-      data-protocol-block="selection"
+      data-cell-group="selection"
       data-protocol-chunk={`selection:${part}`}
       onClick={() => onOpenBlock('selection')}
     >

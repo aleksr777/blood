@@ -1,7 +1,8 @@
+import { GroupedPaper } from '../grouped-paper/grouped-paper';
 import { formatRecipientAge } from './recipient-demographics';
 import { SavedDocumentPage } from '../saved-document/saved-document-page';
 import { useSavedDocumentList } from '../saved-document/saved-document-list';
-import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { readCurrentRecipient } from '../../storage/repositories/current-recipient';
 import { FirstPage } from './first-page';
 import { PROTOCOL_CHUNK_ORDER, samePages, type ProtocolChunkId } from './protocol-pagination';
@@ -133,34 +134,6 @@ export const TransfusionProtocol = () => {
     };
   }, [pages]);
 
-  const clearHoveredBlock = () => {
-    sheetsRef.current
-      ?.querySelectorAll<HTMLElement>('[data-protocol-block].is-logical-hovered')
-      .forEach((element) => element.classList.remove('is-logical-hovered'));
-  };
-
-  const highlightHoveredBlock = (blockId: string) => {
-    clearHoveredBlock();
-    sheetsRef.current?.querySelectorAll<HTMLElement>('[data-protocol-block]').forEach((element) => {
-      if (element.dataset.protocolBlock === blockId) {
-        element.classList.add('is-logical-hovered');
-      }
-    });
-  };
-
-  const handleSheetsMouseMove = (event: MouseEvent<HTMLDivElement>) => {
-    const element = event.target as HTMLElement;
-    const cell = element.closest<HTMLElement>('th, td');
-    const block = cell?.closest<HTMLElement>('[data-protocol-block]');
-
-    if (block?.dataset.protocolBlock) {
-      highlightHoveredBlock(block.dataset.protocolBlock);
-      return;
-    }
-
-    clearHoveredBlock();
-  };
-
   const printPage = (pageIndex: number) => {
     if (!workspace.validateHemacon()) return;
     const root = document.documentElement;
@@ -231,13 +204,7 @@ export const TransfusionProtocol = () => {
 
       <p className="protocol-print-warning">{workspace.hemaconWarning}</p>
 
-      <div
-        ref={sheetsRef}
-        className="sheets"
-        data-document-paper
-        onMouseMove={handleSheetsMouseMove}
-        onMouseLeave={clearHoveredBlock}
-      >
+      <GroupedPaper paperRef={sheetsRef} className="sheets" readOnly={workspace.document.readOnly}>
         <FirstPage
           values={workspace.displayValues}
           onOpenBlock={(block) => !workspace.document.readOnly && workspace.setActiveBlock(block)}
@@ -252,7 +219,7 @@ export const TransfusionProtocol = () => {
             chunkIds={chunkIds}
           />
         ))}
-      </div>
+      </GroupedPaper>
       {workspace.activeBlock && !workspace.document.readOnly && (
         <ProtocolEditorModal
           key={workspace.activeBlock}

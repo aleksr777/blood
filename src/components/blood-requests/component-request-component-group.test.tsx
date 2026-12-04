@@ -17,14 +17,14 @@ it('подсвечивает графы 1–5 и 6–10 с заголовкам�
     table.querySelectorAll('thead tr:nth-child(3) th'),
     table.querySelectorAll('tbody tr td'),
   ];
-  for (const [start, end, section, group] of [
-    [0, 5, 'recipient', 'recipientCell'],
-    [5, 10, 'component', 'componentCell'],
+  for (const [start, end, section] of [
+    [0, 5, 'recipient'],
+    [5, 10, 'component'],
   ] as const) {
     for (const row of rows) {
       for (let index = start; index < end; index++) {
         const cell = row[index];
-        expect(Array.from(cell.classList).some((name) => name.includes(group))).toBe(true);
+        expect(cell.getAttribute('data-cell-group')).toBe(section);
         expect(cell.getAttribute('role')).toBe('button');
         fireEvent.click(cell);
         expect(onEdit).toHaveBeenLastCalledWith(section);
@@ -52,24 +52,32 @@ it('подсвечивает подраздел целиком без подде
   const numbers = table.querySelectorAll('thead tr:nth-child(3) th');
   const values = table.querySelectorAll('tbody td');
 
-  for (const cell of [header[0], numbers[4], values[2]]) {
-    fireEvent.mouseOver(cell);
-    expect(table.getAttribute('data-request-hover-group')).toBe('recipient');
-  }
-  fireEvent.mouseOver(values[6]);
-  expect(table.getAttribute('data-request-hover-group')).toBe('component');
-  fireEvent.mouseOver(header[10]);
-  expect(table.hasAttribute('data-request-hover-group')).toBe(false);
-  fireEvent.mouseOver(header[1]);
-  fireEvent.mouseLeave(table);
-  expect(table.hasAttribute('data-request-hover-group')).toBe(false);
+  const highlighted = () => Array.from(table.querySelectorAll('[data-group-highlight]'));
+  const expectGroup = (group: string) =>
+    expect(highlighted()).toEqual(
+      Array.from(table.querySelectorAll('[data-cell-group="' + group + '"]')),
+    );
 
   fireEvent.focus(numbers[3]);
-  expect(table.getAttribute('data-request-focus-group')).toBe('recipient');
-  fireEvent.blur(numbers[3], { relatedTarget: values[7] });
-  expect(table.getAttribute('data-request-focus-group')).toBe('component');
-  fireEvent.blur(values[7]);
-  expect(table.hasAttribute('data-request-focus-group')).toBe(false);
+  expectGroup('recipient');
+  for (const cell of [header[5], numbers[9], values[6]]) {
+    fireEvent.mouseOver(cell);
+    expectGroup('component');
+  }
+  fireEvent.mouseOver(header[1]);
+  expectGroup('recipient');
+  fireEvent.focus(values[7]);
+  expectGroup('component');
+  fireEvent.mouseMove(header[1]);
+  expectGroup('recipient');
+  fireEvent.mouseOver(header[10]);
+  expect(highlighted()).toEqual([]);
+  fireEvent.mouseOver(header[5]);
+  fireEvent.mouseLeave(table.closest('[data-document-paper]')!);
+  expect(highlighted()).toEqual([]);
+  fireEvent.focus(numbers[3]);
+  fireEvent.blur(numbers[3]);
+  expect(highlighted()).toEqual([]);
 });
 
 it('в просмотре заголовки, номера и значения не редактируются', () => {
@@ -85,6 +93,6 @@ it('в просмотре заголовки, номера и значения �
     fireEvent.mouseOver(cell);
     expect(cell.getAttribute('role')).toBeNull();
   }
-  expect(table.hasAttribute('data-request-hover-group')).toBe(false);
+  expect(table.querySelector('[data-group-highlight]')).toBeNull();
   expect(onEdit).not.toHaveBeenCalled();
 });

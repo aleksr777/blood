@@ -1,0 +1,9 @@
+@media screen {
+  [data-document-paper] [data-group-highlight],
+  [data-group-highlight] th,
+  [data-group-highlight] td,
+  [data-group-highlight] [data-group-label] {
+    background-color: #e7eff8;
+    background-color: var(--ui-accent-soft, #e7eff8);
+  }
+}

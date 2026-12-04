@@ -1,3 +1,4 @@
+import { GroupedPaper } from '../grouped-paper/grouped-paper';
 import { AnimatedMessage } from '../animated-reveal/animated-message';
 import { SavedDocumentPage } from '../saved-document/saved-document-page';
 import { hasDocumentContent } from '../../domain/document-content';
@@ -12,7 +13,7 @@ import { SavedDocumentBar } from '../saved-document/saved-document-bar';
 import { updateSavedRequestProfile } from '../saved-document/saved-request-profile';
 import { persistLocalDraft } from '../../storage/repositories/local-draft';
 import { RECIPIENT_PROFILE_FIELDS } from '../../storage/sqlite/recipient-data';
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   readCurrentRecipient,
   switchCurrentRecipient,
@@ -714,17 +715,6 @@ export const IndividualSelectionDirection = () => {
     setDraft,
   ]);
 
-  const handleGroupedHover = (event: MouseEvent<HTMLDivElement>) => {
-    const target =
-      documentState.readOnly || !(event.target instanceof Element) ? null : event.target;
-    if (target?.closest('[data-recipient-group]'))
-      event.currentTarget.dataset.recipientHovered = 'true';
-    else delete event.currentTarget.dataset.recipientHovered;
-    if (target?.closest('[data-history-group]'))
-      event.currentTarget.dataset.historyHovered = 'true';
-    else delete event.currentTarget.dataset.historyHovered;
-  };
-
   const editorConfig = useMemo(() => {
     const valuesFor = (fields: RequestEditorField[]) =>
       Object.fromEntries(
@@ -754,7 +744,7 @@ export const IndividualSelectionDirection = () => {
       key="organization"
       className={`${styles.fillSection} ${styles.recipientSection} ${documentState.readOnly ? styles.fillSectionInactive : ''}`}
       data-form-section
-      data-recipient-group
+      data-cell-group="recipient"
       data-recipient-position="first"
       role={documentState.readOnly ? undefined : 'button'}
       tabIndex={documentState.readOnly ? -1 : 0}
@@ -768,7 +758,7 @@ export const IndividualSelectionDirection = () => {
       key="recipient"
       className={`${styles.fillSection} ${styles.recipientSection} ${documentState.readOnly ? styles.fillSectionInactive : ''}`}
       data-form-section
-      data-recipient-group
+      data-cell-group="recipient"
       data-recipient-position="last"
       role={documentState.readOnly ? undefined : 'button'}
       tabIndex={documentState.readOnly ? -1 : 0}
@@ -796,7 +786,7 @@ export const IndividualSelectionDirection = () => {
         key={statusName}
         className={`${styles.fillSection} ${styles.historySection} ${documentState.readOnly ? styles.fillSectionInactive : ''}`}
         data-form-section
-        data-history-group
+        data-cell-group="history"
         data-history-position={
           index === 0
             ? 'first'
@@ -827,7 +817,7 @@ export const IndividualSelectionDirection = () => {
             key="obstetric"
             className={`${styles.fillSection} ${styles.historySection} ${documentState.readOnly ? styles.fillSectionInactive : ''}`}
             data-form-section
-            data-history-group
+            data-cell-group="history"
             data-history-position="last"
             role={documentState.readOnly ? undefined : 'button'}
             tabIndex={documentState.readOnly ? -1 : 0}
@@ -849,6 +839,7 @@ export const IndividualSelectionDirection = () => {
 
     <div
       key="component"
+      data-cell-group="component"
       className={styles.fillSection}
       data-form-section
       role={documentState.readOnly ? undefined : 'button'}
@@ -876,6 +867,7 @@ export const IndividualSelectionDirection = () => {
 
     <div
       key="footer"
+      data-cell-group="footer"
       className={`${styles.fillSection} ${styles.footerSection}`}
       data-form-section
       role={documentState.readOnly ? undefined : 'button'}
@@ -993,15 +985,7 @@ export const IndividualSelectionDirection = () => {
         </div>
       </header>
 
-      <div
-        className={styles.sheetWrap}
-        data-document-paper
-        onMouseMove={handleGroupedHover}
-        onMouseLeave={(event) => {
-          delete event.currentTarget.dataset.recipientHovered;
-          delete event.currentTarget.dataset.historyHovered;
-        }}
-      >
+      <GroupedPaper className={styles.sheetWrap} readOnly={documentState.readOnly}>
         {pageStarts.map((start, index) => (
           <section
             key={index}
@@ -1021,7 +1005,7 @@ export const IndividualSelectionDirection = () => {
             </div>
           </section>
         ))}
-      </div>
+      </GroupedPaper>
 
       {editor === 'recipient' && (
         <IndividualSelectionRecipientModal

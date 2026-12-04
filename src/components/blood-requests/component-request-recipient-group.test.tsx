@@ -14,16 +14,12 @@ it('объединяет графы 1–5 для редактирования д
   const cells = screen
     .getByRole('table', { name: 'Графы 1–12 заявки' })
     .querySelectorAll('tbody td');
-  const recipientClass = Array.from(cells[0].classList).find((className) =>
-    className.includes('recipientCell'),
-  );
-  expect(recipientClass).toBeTruthy();
   for (let index = 0; index < 5; index++) {
-    expect(cells[index].classList.contains(recipientClass!)).toBe(true);
+    expect(cells[index].getAttribute('data-cell-group')).toBe('recipient');
     fireEvent.click(cells[index]);
     expect(onEdit).toHaveBeenLastCalledWith('recipient');
   }
-  expect(cells[5].classList.contains(recipientClass!)).toBe(false);
+  expect(cells[5].getAttribute('data-cell-group')).toBe('component');
   fireEvent.click(cells[5]);
   expect(onEdit).toHaveBeenLastCalledWith('component');
   onEdit.mockClear();

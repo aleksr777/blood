@@ -36,7 +36,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 it('highlights recipient and history rows as separate groups', async () => {
-  const { container } = render(<IndividualSelectionDirection />);
+  render(<IndividualSelectionDirection />);
   const organization = screen.getAllByText('Наименование ЛПУ:')[0].closest('[data-form-section]');
   const department = screen.getAllByText('Отделение:')[0].closest('[data-form-section]');
   const recipientName = screen.getAllByText('Ф.И.О. реципиента:')[0].closest('[data-form-section]');
@@ -58,23 +58,21 @@ it('highlights recipient and history rows as separate groups', async () => {
     '[data-form-section]',
   );
   for (const section of [organization, department]) {
-    expect(section?.hasAttribute('data-recipient-group')).toBe(true);
+    expect(section?.getAttribute('data-cell-group')).toBe('recipient');
   }
   for (const section of [history, obstetric]) {
-    expect(section?.hasAttribute('data-history-group')).toBe(true);
-    expect(section?.hasAttribute('data-recipient-group')).toBe(false);
+    expect(section?.getAttribute('data-cell-group')).toBe('history');
   }
   expect(department?.getAttribute('data-recipient-position')).toBe('last');
   expect(obstetric?.getAttribute('data-history-position')).toBe('last');
-  const paper = container.querySelector('[data-document-paper]');
   fireEvent.mouseMove(organization!);
-  expect(paper?.getAttribute('data-recipient-hovered')).toBe('true');
-  expect(paper?.hasAttribute('data-history-hovered')).toBe(false);
+  expect(department?.hasAttribute('data-group-highlight')).toBe(true);
+  expect(history?.hasAttribute('data-group-highlight')).toBe(false);
   fireEvent.mouseMove(history!);
-  expect(paper?.hasAttribute('data-recipient-hovered')).toBe(false);
-  expect(paper?.getAttribute('data-history-hovered')).toBe('true');
+  expect(organization?.hasAttribute('data-group-highlight')).toBe(false);
+  expect(obstetric?.hasAttribute('data-group-highlight')).toBe(true);
   fireEvent.mouseMove(screen.getAllByText('Наименование требуемого компонента:')[0]);
-  expect(paper?.hasAttribute('data-history-hovered')).toBe(false);
+  expect(history?.hasAttribute('data-group-highlight')).toBe(false);
 });
 
 it('opens the recipient dialog with examination inputs from the blood group row', () => {

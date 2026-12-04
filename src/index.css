@@ -295,25 +295,8 @@ a.site-navigation__link:focus-visible {
   text-align: center;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .fill-block > tr > th,
-  .fill-block > tr > td {
-    cursor: pointer;
-  }
-
-  .fill-block > tr > th,
-  .fill-block > tr > td,
-  .fill-block .monitor-table th,
-  .fill-block .monitor-table td {
-    transition: background-color var(--ui-motion-fast) ease;
-  }
-
-  .fill-block:is(:hover, .is-logical-hovered) > tr > th,
-  .fill-block:is(:hover, .is-logical-hovered) > tr > td,
-  .fill-block:is(:hover, .is-logical-hovered) .monitor-table th,
-  .fill-block:is(:hover, .is-logical-hovered) .monitor-table td {
-    background: var(--ui-accent-soft);
-  }
+.fill-block {
+  cursor: pointer;
 }
 
 .document-title,
@@ -651,31 +634,6 @@ a.site-navigation__link:focus-visible {
   cursor: pointer;
 }
 
-.registration-patient-details::before {
-  position: absolute;
-  z-index: -1;
-  inset: -2.5mm -3mm;
-  border-radius: 4px;
-  background: transparent;
-  content: '';
-  pointer-events: none;
-  transition: background-color var(--ui-motion-fast) ease;
-}
-
-.registration-patient-details:focus-visible {
-  outline: none;
-}
-
-.registration-patient-details:focus-visible::before {
-  background: var(--ui-accent-soft);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .registration-patient-details:hover::before {
-    background: var(--ui-accent-soft);
-  }
-}
-
 .registration-patient-line {
   display: flex;
   align-items: baseline;
@@ -736,27 +694,6 @@ a.site-navigation__link:focus-visible {
 .registration-table-section {
   position: relative;
   cursor: pointer;
-}
-
-.registration-table-section:focus-visible {
-  outline: none;
-}
-
-.registration-table-section .registration-table th,
-.registration-table-section .registration-table td {
-  transition: background-color var(--ui-motion-fast) ease;
-}
-
-.registration-table-section:focus-visible .registration-table th,
-.registration-table-section:focus-visible .registration-table td {
-  background: var(--ui-accent-soft);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .registration-table-section:hover .registration-table th,
-  .registration-table-section:hover .registration-table td {
-    background: var(--ui-accent-soft);
-  }
 }
 
 .registration-table {
@@ -963,10 +900,6 @@ a.site-navigation__link:focus-visible {
     background: transparent !important;
     box-shadow: none !important;
     outline: none !important;
-  }
-
-  .registration-patient-details::before {
-    display: none !important;
   }
 
   .registration-table-section {

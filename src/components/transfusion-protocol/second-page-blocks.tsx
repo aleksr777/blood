@@ -71,7 +71,7 @@ export const CompatibilityTestsBlock = ({ values, onOpenBlock, part }: ChunkProp
   return (
     <tbody
       className="fill-block"
-      data-protocol-block="compatibilityTests"
+      data-cell-group="compatibilityTests"
       data-protocol-chunk={`compatibilityTests:${part}`}
       onClick={() => onOpenBlock('compatibilityTests')}
     >
@@ -178,7 +178,7 @@ export const ComplicationsBlock = ({ values, onOpenBlock, part }: ChunkProps) =>
   return (
     <tbody
       className="fill-block"
-      data-protocol-block="complications"
+      data-cell-group="complications"
       data-protocol-chunk={`complications:${part}`}
       onClick={() => onOpenBlock('complications')}
     >
@@ -213,7 +213,7 @@ export const ComplicationsBlock = ({ values, onOpenBlock, part }: ChunkProps) =>
 export const MonitoringBlock = ({ values, onOpenBlock, part }: ChunkProps) => (
   <tbody
     className="fill-block"
-    data-protocol-block="monitoring"
+    data-cell-group="monitoring"
     data-protocol-chunk={`monitoring:${part}`}
     onClick={() => onOpenBlock('monitoring')}
   >
@@ -232,7 +232,7 @@ export const MonitoringBlock = ({ values, onOpenBlock, part }: ChunkProps) => (
 export const DoctorBlock = ({ values, onOpenBlock, part }: ChunkProps) => (
   <tbody
     className="fill-block"
-    data-protocol-block="doctor"
+    data-cell-group="doctor"
     data-protocol-chunk={`doctor:${part}`}
     onClick={() => onOpenBlock('doctor')}
   >

@@ -30,8 +30,8 @@ it('renders separate indication and donor headings after history with one logica
   );
   const chunks = [...container.querySelectorAll<HTMLElement>('[data-protocol-chunk]')];
   expect(chunks.map((chunk) => chunk.dataset.protocolChunk)).toEqual(PROTOCOL_CHUNK_ORDER);
-  expect(chunks.findIndex((chunk) => chunk.dataset.protocolBlock === 'history')).toBeLessThan(
-    chunks.findIndex((chunk) => chunk.dataset.protocolBlock === 'donor'),
+  expect(chunks.findIndex((chunk) => chunk.dataset.cellGroup === 'history')).toBeLessThan(
+    chunks.findIndex((chunk) => chunk.dataset.cellGroup === 'donor'),
   );
   expect(screen.queryByRole('columnheader', { name: DONOR_COMPONENT_TITLE })).toBeNull();
   expect(screen.getAllByRole('columnheader', { name: 'Показания к трансфузии' })).toHaveLength(1);
@@ -54,7 +54,7 @@ it('renders separate indication and donor headings after history with one logica
     '31.12.2026',
   ])
     expect(screen.getByText(text)).toBeTruthy();
-  const componentChunks = chunks.filter((chunk) => chunk.dataset.protocolBlock === 'donor');
+  const componentChunks = chunks.filter((chunk) => chunk.dataset.cellGroup === 'donor');
   expect(componentChunks).toHaveLength(4);
   for (const chunk of componentChunks)
     expect(
@@ -75,7 +75,7 @@ it('opens the same editor from every part even when pagination separates the sub
       </table>
     </>,
   );
-  for (const chunk of container.querySelectorAll('[data-protocol-block="donor"]'))
+  for (const chunk of container.querySelectorAll('[data-cell-group="donor"]'))
     fireEvent.click(chunk.querySelector('th,td')!);
   expect(onOpenBlock.mock.calls).toEqual([['donor'], ['donor'], ['donor'], ['donor']]);
 });

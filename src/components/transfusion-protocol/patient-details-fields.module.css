@@ -23,8 +23,8 @@
 }
 
 .selectionNotice {
-  composes: ui-notice ui-info-notice from global;
-  margin: 0 0 0.65rem;
+  composes: ui-help-text from global;
+  margin: 0.65rem 0 0;
 }
 
 .grid label {

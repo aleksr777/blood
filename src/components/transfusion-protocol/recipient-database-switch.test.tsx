@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { PropsWithChildren } from 'react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import {
+  adoptCurrentRecipientFromValues,
+  readCurrentRecipient,
+} from '../../storage/repositories/current-recipient';
+import type { RecipientRecord } from '../../storage/repositories/recipients';
+import { RecipientDatabaseModal } from './recipient-database-modal';
+
+const database = vi.hoisted(() => ({
+  getRecipientById: vi.fn(),
+  searchRecipients: vi.fn(),
+}));
+vi.mock('../../storage/sqlite/database-client', () => ({
+  database: {
+    getRecipientById: database.getRecipientById,
+    searchRecipients: database.searchRecipients,
+    listProtocolRecords: async () => [],
+    listRegistrationRecords: async () => [],
+    listBloodRequestRecords: async () => [],
+  },
+}));
+vi.mock('../modal/modal', () => ({
+  default: ({ children }: PropsWithChildren) => (
+    <section role="dialog" aria-label="Реципиенты">
+      {children}
+    </section>
+  ),
+}));
+vi.mock('./recipient-database-dialogs', () => ({ RecipientDatabaseDialogs: () => null }));
+vi.mock('./recipient-history-panel', () => ({ RecipientHistoryPanel: () => null }));
+
+const recipient = (id: number): RecipientRecord => ({
+  id,
+  fullName: `Пациент ${id}`,
+  profile: {},
+  protocolCount: 0,
+  registrationCount: 0,
+  individualSelectionDirectionCount: 0,
+  componentRequestCount: 0,
+});
+
+beforeEach(() => {
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+  adoptCurrentRecipientFromValues({ recipientId: '1', recipientName: 'Пациент 1' });
+  database.getRecipientById.mockResolvedValue(recipient(1));
+  database.searchRecipients.mockResolvedValue([recipient(1), recipient(2)]);
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 0);
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+it('switches to the chosen recipient and closes the list only after success', async () => {
+  const onClose = vi.fn();
+  const onUseRecipient = vi.fn(async (chosen: RecipientRecord) => {
+    adoptCurrentRecipientFromValues({
+      recipientId: String(chosen.id),
+      recipientName: chosen.fullName,
+    });
+    return true;
+  });
+  render(<RecipientDatabaseModal onClose={onClose} onUseRecipient={onUseRecipient} />);
+
+  fireEvent.click(await screen.findByRole('button', { name: /Пациент 2.*Протоколов/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Выбрать' }));
+  await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+  expect(onUseRecipient).toHaveBeenCalledWith(expect.objectContaining({ id: 2 }));
+  expect(readCurrentRecipient()?.id).toBe(2);
+});
+
+it('keeps the existing recipient and list open when switching is rejected', async () => {
+  const onClose = vi.fn();
+  const onUseRecipient = vi.fn(async () => false);
+  render(<RecipientDatabaseModal onClose={onClose} onUseRecipient={onUseRecipient} />);
+  fireEvent.click(await screen.findByRole('button', { name: /Пациент 2.*Протоколов/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Выбрать' }));
+  await waitFor(() => expect(onUseRecipient).toHaveBeenCalledOnce());
+  await act(async () => undefined);
+  expect(screen.getByRole('button', { name: 'Выбрать' })).toBeTruthy();
+  expect(onClose).not.toHaveBeenCalled();
+  expect(readCurrentRecipient()?.id).toBe(1);
+});

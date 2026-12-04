@@ -51,7 +51,7 @@ export const PatientDetailsSummary = ({
       )}
       {!savedDocument && !hasSelectedRecipient(values.recipientId) ? (
         <p className={styles.selectionNotice} role="status">
-          Выберите реципиента из списка или создайте нового, чтобы отобразить его данные.
+          Выберите реципиента из списка или создайте нового.
         </p>
       ) : (
         <dl className={styles.summary}>

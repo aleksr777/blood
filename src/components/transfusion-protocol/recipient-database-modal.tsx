@@ -362,7 +362,7 @@ const RecipientDatabaseContent = ({
             onUseRecipient
               ? async (recipient) => {
                   const accepted = await onUseRecipient(recipient);
-                  if (accepted !== false) setCurrentRecipientId(recipient.id);
+                  if (accepted !== false) close();
                   return accepted;
                 }
               : undefined

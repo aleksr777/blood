@@ -343,7 +343,7 @@
 
 .customSelectControlRhNegative[data-blood-group='true'] {
   --select-background: var(--blood-rh-negative-background);
-  --select-border: var(--ui-text);
+  --select-border: var(--blood-rh-negative-background);
   --select-divider: var(--blood-rh-negative-divider);
   --select-text: var(--blood-rh-negative-text);
   --select-hover-background: var(--blood-rh-negative-hover);

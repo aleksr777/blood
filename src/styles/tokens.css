@@ -91,7 +91,7 @@
   --blood-rh-positive-text: #263552;
   --blood-rh-negative-divider: rgb(248 250 252 / 30%);
   --blood-rh-negative-accent: #8aa1bf;
-  --blood-rh-negative-background: #263552;
-  --blood-rh-negative-text: #f8faff;
-  --blood-rh-negative-hover: #1e2a43;
+  --blood-rh-negative-background: #526c90;
+  --blood-rh-negative-text: #fff;
+  --blood-rh-negative-hover: #455f83;
 }

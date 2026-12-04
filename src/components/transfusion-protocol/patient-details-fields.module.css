@@ -23,8 +23,12 @@
 }
 
 .selectionNotice {
-  composes: ui-help-text from global;
+  composes: ui-notice from global;
+  --notice-background: var(--ui-surface-soft);
+  --notice-text: var(--ui-text-strong);
+
   margin: 0.65rem 0 0;
+  border-left-color: var(--ui-accent);
 }
 
 .grid label {

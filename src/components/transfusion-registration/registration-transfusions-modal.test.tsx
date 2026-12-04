@@ -28,7 +28,7 @@ const earlier = record(9, '2026-01-31', ['23:00', '23:30']);
 const morning = record(5, '2026-02-01', ['08:00', '10:30']);
 const later = record(1, '2026-02-01', ['09:00', '10:00']);
 
-it('lists and applies protocols by transfusion start, independent of edits and selection order', async () => {
+it('lists newest protocols first but applies selected rows in chronological order', async () => {
   vi.mocked(listProtocolRecords).mockResolvedValue([later, morning, earlier]);
   const onApply = vi.fn();
   const onClose = vi.fn();
@@ -52,9 +52,9 @@ it('lists and applies protocols by transfusion start, independent of edits and s
   expect(onApply).not.toHaveBeenCalled();
   expect(onClose).not.toHaveBeenCalled();
   expect(checkboxes.map((input) => input.closest('label')?.textContent)).toEqual([
-    expect.stringContaining('Компонент 9'),
-    expect.stringContaining('Компонент 5'),
     expect.stringContaining('Компонент 1'),
+    expect.stringContaining('Компонент 5'),
+    expect.stringContaining('Компонент 9'),
   ]);
   expect(checkboxes[1].closest('label')?.textContent).toContain('01.02.2026 08:00');
   for (const input of [...checkboxes].reverse()) fireEvent.click(input);
@@ -104,8 +104,8 @@ it('places legacy records without dates last and uses ending time only when star
   expect(
     screen.getAllByRole('checkbox').map((input) => input.closest('label')?.textContent),
   ).toEqual([
-    expect.stringContaining('Компонент 2'),
     expect.stringContaining('Компонент 1'),
+    expect.stringContaining('Компонент 2'),
     expect.stringContaining('Компонент 3'),
     expect.stringContaining('Компонент 4'),
   ]);

@@ -14,6 +14,7 @@ type Props = PropsWithChildren<{
   error: string;
   submitLabel: string;
   pendingLabel: string;
+  showClinicalSections?: boolean;
 }>;
 
 export const RecipientDataForm = ({
@@ -24,6 +25,7 @@ export const RecipientDataForm = ({
   error,
   submitLabel,
   pendingLabel,
+  showClinicalSections = true,
   children,
 }: Props) => {
   return (
@@ -41,8 +43,12 @@ export const RecipientDataForm = ({
           onChange={onChange}
           nameLabel="Фамилия, имя, отчество"
         />
-        <RecipientExaminationSection values={values} onChange={onChange} />
-        <RecipientHistorySection values={values} onChange={onChange} />
+        {showClinicalSections && (
+          <>
+            <RecipientExaminationSection values={values} onChange={onChange} />
+            <RecipientHistorySection values={values} onChange={onChange} />
+          </>
+        )}
       </fieldset>
       {children}
       <AnimatedMessage message={error} className={styles.error} role="alert" />

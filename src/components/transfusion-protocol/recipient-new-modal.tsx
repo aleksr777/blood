@@ -5,6 +5,7 @@ import Modal from '../modal/modal';
 import { RecipientMatchList } from './recipient-match-list';
 import { RecipientDataForm } from './recipient-data-form';
 import { RecipientDuplicateNotice } from './recipient-duplicate-notice';
+import { recipientCreationValues } from './recipient-creation-values';
 import type { ProtocolValues } from './protocol-types';
 import styles from './recipient-edit-modal.module.css';
 import { isStringRecord, useSessionState } from '../workspace-session/use-session-state';
@@ -62,7 +63,7 @@ export const RecipientNewModal = ({
         setCheckedName(normalize(name));
         if (candidates.length > 0) return;
       }
-      await onCreate(name, { ...values, recipientName: name });
+      await onCreate(name, recipientCreationValues(values, name));
       close();
     } catch (cause) {
       console.error('Не удалось создать реципиента:', cause);
@@ -109,6 +110,7 @@ export const RecipientNewModal = ({
           error={error}
           submitLabel="Создать"
           pendingLabel="Создание..."
+          showClinicalSections={false}
         >
           <RecipientDuplicateNotice
             count={matches?.length ?? 0}

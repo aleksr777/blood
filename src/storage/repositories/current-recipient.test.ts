@@ -230,36 +230,7 @@ describe('current recipient profile', () => {
     expect(result.registrationValues.registrationTransfusionRows).toBeUndefined();
   });
 
-  it('keeps an incomplete protocol draft when switching would require saving it', async () => {
-    const values = { ...recipientProfileValuesForForms(recipient), componentUnitNumber: '123456' };
-    adoptCurrentRecipientFromValues(values);
-    vi.mocked(loadProtocolDraft).mockResolvedValue({
-      values,
-      protocolRecordId: null,
-      updatedAt: Date.now(),
-    });
-    vi.mocked(loadRegistrationDraft).mockResolvedValue({
-      values: {},
-      registrationRecordId: null,
-      updatedAt: 0,
-    });
-    await expect(
-      switchCurrentRecipient({
-        ...recipient,
-        id: 2,
-        fullName: 'Другой Реципиент',
-        protocolCount: 0,
-        registrationCount: 0,
-        componentRequestCount: 0,
-        individualSelectionDirectionCount: 0,
-      }),
-    ).rejects.toThrow('Заполните обязательные поля');
-    expect(readCurrentRecipient()?.id).toBe(recipient.id);
-    expect(database.saveProtocolRecord).not.toHaveBeenCalled();
-    expect(saveProtocolDraft).not.toHaveBeenCalled();
-  });
-
-  it('does not archive or clear request drafts when switching is blocked by an incomplete protocol', async () => {
+  it('archives request drafts even when the previous protocol is incomplete', async () => {
     const values = { ...recipientProfileValuesForForms(recipient), componentName: 'Эритроциты' };
     adoptCurrentRecipientFromValues(values);
     vi.mocked(loadProtocolDraft).mockResolvedValue({
@@ -276,20 +247,20 @@ describe('current recipient profile', () => {
     const raw = JSON.stringify({ sourceRecipientId: '1', quantity: '2' });
     window.localStorage.setItem(storageKey, raw);
 
-    await expect(
-      switchCurrentRecipient({
-        ...recipient,
-        id: 2,
-        fullName: 'Другой Реципиент',
-        protocolCount: 0,
-        registrationCount: 0,
-        componentRequestCount: 0,
-        individualSelectionDirectionCount: 0,
-      }),
-    ).rejects.toThrow('Заполните обязательные поля');
+    await switchCurrentRecipient({
+      ...recipient,
+      id: 2,
+      fullName: 'Другой Реципиент',
+      protocolCount: 0,
+      registrationCount: 0,
+      componentRequestCount: 0,
+      individualSelectionDirectionCount: 0,
+    });
 
-    expect(window.localStorage.getItem(storageKey)).toBe(raw);
-    expect(database.saveBloodRequestRecord).not.toHaveBeenCalled();
-    expect(readCurrentRecipient()?.id).toBe(1);
+    expect(window.localStorage.getItem(storageKey)).not.toBe(raw);
+    expect(database.saveBloodRequestRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ recipientId: 1, kind: 'component-request' }),
+    );
+    expect(readCurrentRecipient()?.id).toBe(2);
   });
 });

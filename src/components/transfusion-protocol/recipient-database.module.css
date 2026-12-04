@@ -38,6 +38,11 @@
   min-width: 0;
 }
 
+.selectionError {
+  composes: ui-notice ui-danger-notice from global;
+  margin: 0.75rem 0 0;
+}
+
 .list,
 .records {
   display: grid;

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   adoptCurrentRecipientFromValues,
   readCurrentRecipient,
+  switchCurrentRecipient,
 } from '../../storage/repositories/current-recipient';
 import type { RecipientRecord } from '../../storage/repositories/recipients';
 import { RecipientDatabaseModal } from './recipient-database-modal';
@@ -12,11 +13,19 @@ import { RecipientDatabaseModal } from './recipient-database-modal';
 const database = vi.hoisted(() => ({
   getRecipientById: vi.fn(),
   searchRecipients: vi.fn(),
+  loadProtocolDraft: vi.fn(),
+  saveProtocolDraft: vi.fn(async () => undefined),
+  loadRegistrationDraft: vi.fn(),
+  saveRegistrationDraft: vi.fn(async () => undefined),
 }));
 vi.mock('../../storage/sqlite/database-client', () => ({
   database: {
     getRecipientById: database.getRecipientById,
     searchRecipients: database.searchRecipients,
+    loadProtocolDraft: database.loadProtocolDraft,
+    saveProtocolDraft: database.saveProtocolDraft,
+    loadRegistrationDraft: database.loadRegistrationDraft,
+    saveRegistrationDraft: database.saveRegistrationDraft,
     listProtocolRecords: async () => [],
     listRegistrationRecords: async () => [],
     listBloodRequestRecords: async () => [],
@@ -48,6 +57,16 @@ beforeEach(() => {
   adoptCurrentRecipientFromValues({ recipientId: '1', recipientName: 'Пациент 1' });
   database.getRecipientById.mockResolvedValue(recipient(1));
   database.searchRecipients.mockResolvedValue([recipient(1), recipient(2)]);
+  database.loadProtocolDraft.mockResolvedValue({
+    values: { recipientId: '1', recipientName: 'Пациент 1', componentUnitNumber: '123456' },
+    protocolRecordId: null,
+    updatedAt: 1,
+  });
+  database.loadRegistrationDraft.mockResolvedValue({
+    values: {},
+    registrationRecordId: null,
+    updatedAt: 1,
+  });
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 0);
 });
 afterEach(() => {
@@ -58,10 +77,7 @@ afterEach(() => {
 it('switches to the chosen recipient and closes the list only after success', async () => {
   const onClose = vi.fn();
   const onUseRecipient = vi.fn(async (chosen: RecipientRecord) => {
-    adoptCurrentRecipientFromValues({
-      recipientId: String(chosen.id),
-      recipientName: chosen.fullName,
-    });
+    await switchCurrentRecipient(chosen);
     return true;
   });
   render(<RecipientDatabaseModal onClose={onClose} onUseRecipient={onUseRecipient} />);
@@ -71,6 +87,7 @@ it('switches to the chosen recipient and closes the list only after success', as
   await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
   expect(onUseRecipient).toHaveBeenCalledWith(expect.objectContaining({ id: 2 }));
   expect(readCurrentRecipient()?.id).toBe(2);
+  expect(window.localStorage.getItem('blood:recipient-protocol-draft:1')).toContain('123456');
 });
 
 it('keeps the existing recipient and list open when switching is rejected', async () => {
@@ -82,6 +99,7 @@ it('keeps the existing recipient and list open when switching is rejected', asyn
   await waitFor(() => expect(onUseRecipient).toHaveBeenCalledOnce());
   await act(async () => undefined);
   expect(screen.getByRole('button', { name: 'Выбрать' })).toBeTruthy();
+  expect(screen.getByRole('alert').textContent).toContain('Не удалось выбрать реципиента');
   expect(onClose).not.toHaveBeenCalled();
   expect(readCurrentRecipient()?.id).toBe(1);
 });

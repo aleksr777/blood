@@ -3,6 +3,7 @@ import { loadProtocolDraft, saveProtocolDraft } from './protocol-draft';
 import { loadRegistrationDraft, saveRegistrationDraft } from './registration-draft';
 import { clearRecipientLinkedValues } from './recipient-linked-values';
 import { runRecipientOperation } from './recipient-operation-queue';
+import { clearRecipientProtocolDraft } from './recipient-protocol-draft';
 
 const COMPONENT_REQUEST_STORAGE_KEY = 'blood:component-request-direction-draft';
 const INDIVIDUAL_SELECTION_STORAGE_KEY = 'blood:individual-selection-direction-draft';
@@ -101,6 +102,7 @@ const clearRecipientFromCurrentForms = async (recipientId: number) => {
   );
 
   clearCurrentRecipientIfMatches(recipientId);
+  clearRecipientProtocolDraft(recipientId);
 
   return {
     protocolLinked,

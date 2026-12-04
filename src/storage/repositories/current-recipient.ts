@@ -1,25 +1,20 @@
 import { savePreviousRequestDrafts } from './request-drafts';
 import { runRecipientOperation } from './recipient-operation-queue';
-import { getProtocolHemaconWarning } from '../../domain/protocol-hemacon';
 import { hasDocumentContent } from '../../domain/document-content';
 import { loadProtocolDraft, saveProtocolDraft } from './protocol-draft';
 import { loadRegistrationDraft, saveRegistrationDraft } from './registration-draft';
 import {
-  saveProtocolRecord,
-  saveRegistrationRecord,
-  updateRecipient,
-  type RecipientRecord,
-} from './recipients';
+  clearRecipientProtocolDraft,
+  archivePreviousProtocolDraft,
+  readRecipientProtocolDraft,
+} from './recipient-protocol-draft';
+import { saveRegistrationRecord, updateRecipient, type RecipientRecord } from './recipients';
 import {
   mergeProfileValues,
   profileFromValues,
   RECIPIENT_PROFILE_FIELDS,
 } from '../sqlite/recipient-data';
-import type {
-  ProtocolDraftState,
-  ProtocolValuesRecord,
-  RegistrationDraftState,
-} from '../sqlite/database-types';
+import type { ProtocolValuesRecord, RegistrationDraftState } from '../sqlite/database-types';
 
 const CURRENT_RECIPIENT_STORAGE_KEY = 'blood:current-recipient';
 
@@ -209,24 +204,6 @@ export const hasRecipientProfileDifference = (
   });
 };
 
-const savePreviousProtocol = async (draft: ProtocolDraftState, nextRecipientId: number) => {
-  const recipientId = getRecipientId(draft.values);
-  if (!recipientId || recipientId === nextRecipientId || !draft.values.recipientName?.trim()) {
-    return false;
-  }
-
-  if (draft.protocolRecordId !== null) return false;
-
-  if (!hasDocumentContent('protocol', { ...draft.values, doctorName: '', nurseName: '' })) {
-    return false;
-  }
-
-  const warning = getProtocolHemaconWarning(draft.values);
-  if (warning) throw new Error(warning);
-  await saveProtocolRecord(draft.values);
-  return true;
-};
-
 const savePreviousRegistration = async (draft: RegistrationDraftState, nextRecipientId: number) => {
   const recipientId = getRecipientId(draft.values);
   if (!recipientId || recipientId === nextRecipientId || !draft.values.recipientName?.trim()) {
@@ -324,7 +301,7 @@ const syncRecipientProfile = async (
   const registrationRecipientId = getRecipientId(registrationDraft.values);
 
   if (protocolRecipientId !== null && protocolRecipientId !== recipient.id) {
-    await savePreviousProtocol(protocolDraft, recipient.id);
+    await archivePreviousProtocolDraft(protocolDraft, recipient.id);
     protocolDraft = {
       values: {
         ...reusableProtocolValues(protocolDraft.values),
@@ -477,7 +454,7 @@ const switchRecipient = async (
   }
 
   const [protocolSaved, registrationSaved] = await Promise.all([
-    savePreviousProtocol(protocolDraft, recipient.id),
+    archivePreviousProtocolDraft(protocolDraft, recipient.id),
     savePreviousRegistration(registrationDraft, recipient.id),
   ]);
 
@@ -485,10 +462,12 @@ const switchRecipient = async (
   await savePreviousRequestDrafts(recipient.id);
 
   const profileValues = recipientProfileValuesForForms(recipient);
+  const preservedProtocolValues = readRecipientProtocolDraft(recipient.id);
   const protocolValues = {
-    ...(protocolRecipientId !== null && protocolRecipientId !== recipient.id
-      ? reusableProtocolValues(protocolDraft.values)
-      : protocolDraft.values),
+    ...(preservedProtocolValues ??
+      (protocolRecipientId !== null && protocolRecipientId !== recipient.id
+        ? reusableProtocolValues(protocolDraft.values)
+        : protocolDraft.values)),
     ...profileValues,
   };
   const registrationValues = {
@@ -513,6 +492,7 @@ const switchRecipient = async (
   ]);
 
   writeCurrentRecipient(recipient);
+  if (preservedProtocolValues) clearRecipientProtocolDraft(recipient.id);
 
   return {
     changed: true,

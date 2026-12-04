@@ -1,6 +1,6 @@
 import type { ProtocolRecord, RegistrationRecord } from '../../storage/repositories/recipients';
 import { parseRegistrationTransfusionRows } from './registration-transfusion-table';
-import { formatDate } from '../transfusion-protocol/protocol-types';
+import { savedRecordDateTime } from '../saved-document/archive-record-date-time';
 import summary from '../record-summary/record-summary.module.css';
 
 export const RegistrationRecordSummary = ({
@@ -10,14 +10,7 @@ export const RegistrationRecordSummary = ({
   record: RegistrationRecord;
   protocols: ProtocolRecord[];
 }) => {
-  const savedAt = [record.updatedAt, record.createdAt].find(
-    (timestamp) => timestamp > 0 && !Number.isNaN(new Date(timestamp).getTime()),
-  );
-  const date = savedAt ? new Date(savedAt) : null;
-  const localDate = date
-    ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-    : '';
-  const savedDate = formatDate(localDate);
+  const savedAt = savedRecordDateTime(record);
   const rows = parseRegistrationTransfusionRows(record.values);
   const linkedProtocols = new Map(
     protocols
@@ -30,9 +23,9 @@ export const RegistrationRecordSummary = ({
       <span className={summary.topLine}>
         <strong>Лист регистрации трансфузий</strong>
         <span>
-          {date ? (
-            <time dateTime={localDate} aria-label={`Сохранён: ${savedDate}`}>
-              {savedDate}
+          {savedAt ? (
+            <time dateTime={savedAt.value} aria-label={`Сохранён: ${savedAt.label}`}>
+              {savedAt.label}
             </time>
           ) : (
             'Дата сохранения не указана'

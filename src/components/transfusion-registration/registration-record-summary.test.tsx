@@ -20,7 +20,7 @@ const record = (rows: Record<string, unknown>[]): RegistrationRecord => ({
   updatedAt: new Date(2026, 9, 30, 21, 45).getTime(),
 });
 
-it('shows only the last save date and every snapshot component after protocol changes or deletion', () => {
+it('shows the last save date and time and every snapshot component after protocol changes or deletion', () => {
   const snapshot = record([
     {
       protocolId: 7,
@@ -30,8 +30,7 @@ it('shows only the last save date and every snapshot component after protocol ch
     { protocolId: 8, componentName: 'Тромбоциты', componentUnitNumber: '333333 333333 33' },
   ]);
   render(<RegistrationRecordSummary record={snapshot} protocols={[protocol]} />);
-  expect(screen.getByText('30.10.2026').getAttribute('datetime')).toBe('2026-10-30');
-  expect(screen.queryByText(/21:45/)).toBeNull();
+  expect(screen.getByText('30.10.2026 21:45').getAttribute('datetime')).toBe('2026-10-30T21:45');
   for (const text of [
     'Исходные эритроциты',
     '№ 111111 111111 11',
@@ -94,8 +93,7 @@ it('keeps separate sheets from mixing their components', () => {
 
 it('uses creation date if the last save date is absent and handles an empty legacy sheet', () => {
   render(<RegistrationRecordSummary record={{ ...record([]), updatedAt: 0 }} protocols={[]} />);
-  expect(screen.getByText('29.10.2026')).toBeDefined();
-  expect(screen.queryByText(/12:00/)).toBeNull();
+  expect(screen.getByText('29.10.2026 12:00')).toBeDefined();
   expect(screen.getByText('Трансфузии не указаны.')).toBeDefined();
 });
 

@@ -88,4 +88,9 @@ export const componentGroupChanges = (
 };
 
 export const visibleProtocolComponentValues = <T extends Record<string, string>>(values: T): T =>
-  selectedBloodComponentGroup(values, values.componentName) ? values : ({} as T);
+  hasCompleteBloodComponentSelection(
+    selectedBloodComponentGroup(values, values.componentName),
+    values.componentName ?? '',
+  )
+    ? values
+    : ({} as T);

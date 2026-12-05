@@ -8,6 +8,7 @@
   width: var(--modal-width, 32rem);
   height: fit-content;
   max-width: calc(100% - 2 * var(--modal-gap));
+  max-height: calc(100vh - 2 * var(--modal-gap));
   max-height: calc(
     100dvh - 2 * var(--modal-gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
   );
@@ -118,6 +119,7 @@
   display: flow-root;
   min-width: 0;
   padding: var(--modal-padding);
+  padding-bottom: calc(var(--modal-padding) + 0.5rem);
 }
 
 .header {
@@ -132,6 +134,8 @@
 .viewport {
   flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
+  scroll-padding-block: var(--modal-padding);
   border-radius: 0 0 var(--ui-radius-dialog) var(--ui-radius-dialog);
 }
 

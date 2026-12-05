@@ -139,7 +139,7 @@
   gap: 0.1rem;
   --dropdown-natural-max-height: 12rem;
 
-  max-height: min(var(--dropdown-natural-max-height), var(--dropdown-viewport-max-height, 100dvh));
+  max-height: min(var(--dropdown-natural-max-height), var(--dropdown-viewport-max-height, 100vh));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -170,6 +170,13 @@
   top: auto;
   bottom: calc(100% + 0.3rem);
   transform-origin: bottom center;
+}
+
+.dropdownField[data-dropdown-placement='inline'] .dropdownMenu {
+  position: relative;
+  inset: auto;
+  translate: none;
+  margin-top: 0.3rem;
 }
 
 .dropdownMenuCompact .customSelectOption {

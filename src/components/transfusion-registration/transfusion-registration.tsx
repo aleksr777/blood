@@ -32,7 +32,7 @@ import type { SavedDocumentMode } from '../saved-document/use-document-state';
 import { usePendingSavedDocument } from '../saved-document/saved-document-navigation';
 import { SavedDocumentBar } from '../saved-document/saved-document-bar';
 import { clearRegistrationTable } from '../saved-document/working-form-cleanup';
-import { SiteNavigation } from '../site-navigation/site-navigation';
+import { RecipientToolbar } from '../site-navigation/recipient-toolbar';
 import { formatRecipientAge } from '../transfusion-protocol/recipient-demographics';
 import { RecipientDatabaseModal } from '../transfusion-protocol/recipient-database-modal';
 import { formatDate, type ProtocolValues } from '../transfusion-protocol/protocol-types';
@@ -375,8 +375,7 @@ export const TransfusionRegistration = () => {
     >
       <header className="app-header registration-header">
         <div className="toolbar-wrap">
-          <SiteNavigation
-            current="registration"
+          <RecipientToolbar
             showRecipient={!documentState.active}
             recipientName={storedCurrentRecipient?.fullName ?? ''}
             recipientAbo={storedCurrentRecipient?.profile.recipientAbo ?? ''}
@@ -578,6 +577,7 @@ export const TransfusionRegistration = () => {
           onChange={updatePatientDetails}
           onOpenRecipients={openRecipientsFromPatientDetails}
           onSelectRecipient={documentState.active ? () => false : selectRecipient}
+          onRecipientDisconnected={handleRecipientDisconnected}
           onClose={() => setPatientDetailsOpen(false)}
         />
       )}

@@ -1,3 +1,4 @@
+import { RecipientActionButton } from './recipient-action-button';
 import { formatDate } from './protocol-types';
 import { useEffect, useState } from 'react';
 import type {
@@ -117,13 +118,7 @@ export const RecipientHistoryPanel = ({
               {demographics && <div className={styles.meta}>{demographics}</div>}
             </div>
             <div className={styles.headerActions}>
-              <button
-                type="button"
-                className={styles.secondaryAction}
-                onClick={() => onEdit(recipient)}
-              >
-                Редактировать
-              </button>
+              <RecipientActionButton action="edit" compact onClick={() => onEdit(recipient)} />
               <button
                 type="button"
                 className={styles.dangerAction}

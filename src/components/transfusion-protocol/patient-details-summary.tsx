@@ -11,6 +11,7 @@ type Props = {
   archivedAge: string;
   ageReferenceDate?: string;
   onOpenRecipients?: () => void;
+  onRecipientDisconnected?: (recipientId: number) => void;
   onSelectRecipient?: (recipient: RecipientRecord) => void | boolean | Promise<void | boolean>;
 };
 
@@ -21,6 +22,7 @@ export const PatientDetailsSummary = ({
   ageReferenceDate,
   onOpenRecipients,
   onSelectRecipient,
+  onRecipientDisconnected,
 }: Props) => {
   const canSelect = !savedDocument && onOpenRecipients && onSelectRecipient;
   const age = savedDocument
@@ -38,17 +40,7 @@ export const PatientDetailsSummary = ({
 
   return (
     <fieldset className={styles.group}>
-      <legend>Данные реципиента</legend>
-      {canSelect && (
-        <RecipientField
-          value={values.recipientName ?? ''}
-          recipientId={values.recipientId}
-          hideInput
-          onChange={() => undefined}
-          onOpenRecipients={onOpenRecipients}
-          onSelectRecipient={onSelectRecipient}
-        />
-      )}
+      <legend>Реципиент</legend>
       {!savedDocument && !hasSelectedRecipient(values.recipientId) ? (
         <p className={styles.selectionNotice} role="status">
           Выберите реципиента из списка или создайте нового.
@@ -62,6 +54,17 @@ export const PatientDetailsSummary = ({
             </div>
           ))}
         </dl>
+      )}
+      {canSelect && (
+        <RecipientField
+          value={values.recipientName ?? ''}
+          recipientId={values.recipientId}
+          hideInput
+          onChange={() => undefined}
+          onOpenRecipients={onOpenRecipients}
+          onSelectRecipient={onSelectRecipient}
+          onRecipientDisconnected={onRecipientDisconnected}
+        />
       )}
     </fieldset>
   );

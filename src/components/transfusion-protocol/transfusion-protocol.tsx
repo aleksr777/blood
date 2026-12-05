@@ -247,6 +247,7 @@ export const TransfusionProtocol = () => {
             workspace.setRegistryOpen(true);
           }}
           onSelectRecipient={workspace.document.active ? () => false : workspace.selectRecipient}
+          onRecipientDisconnected={workspace.handleRecipientDisconnected}
           onSave={workspace.saveValues}
           onClose={(draftValues) => {
             if (isDonorComponentBlock(workspace.activeBlock)) {

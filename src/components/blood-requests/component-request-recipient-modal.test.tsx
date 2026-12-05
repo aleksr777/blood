@@ -1,15 +1,21 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   adoptCurrentRecipientFromValues,
   clearCurrentRecipientIfMatches,
+  readCurrentRecipient,
 } from '../../storage/repositories/current-recipient';
 import { ComponentRequest } from './component-request';
 
 vi.mock('../../storage/sqlite/database-client', () => ({
   database: {
     loadProtocolDraft: vi.fn(async () => ({ values: {}, protocolRecordId: null, updatedAt: 0 })),
+    loadRegistrationDraft: vi.fn(async () => ({
+      values: {},
+      registrationRecordId: null,
+      updatedAt: 0,
+    })),
     listSavedOptions: vi.fn(async () => []),
     rememberSavedOption: vi.fn(async () => []),
     listDepartments: vi.fn(async () => []),
@@ -67,20 +73,16 @@ it('открывает одно окно для граф 1–5 с данными
     .querySelectorAll('tbody td');
   fireEvent.click(cells[4]);
   const dialog = within(screen.getByRole('dialog'));
-  expect(dialog.getByRole('group', { name: 'Данные реципиента' })).toBeTruthy();
+  expect(dialog.getByRole('group', { name: 'Реципиент' })).toBeTruthy();
   expect(dialog.getByRole('group', { name: 'Группа крови и антигены реципиента' })).toBeTruthy();
   expect(dialog.queryByRole('group', { name: 'Аллоиммунные антитела' })).toBeNull();
   expect(dialog.getByText('Группа крови AB0')).toBeTruthy();
   expect(dialog.getByText('Резус-принадлежность')).toBeTruthy();
-  expect(dialog.getByText('Антигены:')).toBeTruthy();
-  expect(dialog.getByText('Диагноз')).toBeTruthy();
-  expect(dialog.getByText('№ медицинской карты')).toBeTruthy();
-  expect(dialog.getByText('Отделение')).toBeTruthy();
   expect(dialog.getByText('Иванов Иван Иванович')).toBeTruthy();
   expect(dialog.getByText('15.01.1980')).toBeTruthy();
   expect(dialog.getByText('Анемия')).toBeTruthy();
   expect(
-    dialog.getByRole('group', { name: 'Данные реципиента' }).querySelector('input, textarea'),
+    dialog.getByRole('group', { name: 'Реципиент' }).querySelector('input, textarea'),
   ).toBeNull();
 });
 
@@ -95,9 +97,28 @@ it('не позволяет заполнять заявку в окне данн
   expect(dialog.getByRole('status').textContent).toContain('Выберите реципиента');
   expect(dialog.queryByRole('textbox', { name: 'Фамилия, имя, отчество реципиента' })).toBeNull();
   expect(
-    dialog.getByRole('group', { name: 'Данные реципиента' }).querySelector('input, textarea'),
+    dialog.getByRole('group', { name: 'Реципиент' }).querySelector('input, textarea'),
   ).toBeNull();
   expect(dialog.queryByRole('group', { name: 'Группа крови и антигены реципиента' })).toBeNull();
   expect(dialog.getByRole('button', { name: 'Новый реципиент' })).toBeTruthy();
-  expect(dialog.getByRole('button', { name: 'Реципиенты' })).toBeTruthy();
+  expect(dialog.getByRole('button', { name: 'База данных реципиентов' })).toBeTruthy();
+});
+
+it('снимает выбор из подраздела реципиента и очищает заявку', async () => {
+  render(<ComponentRequest />);
+  fireEvent.click(
+    screen.getByRole('table', { name: 'Графы 1–12 заявки' }).querySelector('tbody td')!,
+  );
+  const dialog = within(screen.getByRole('dialog'));
+  fireEvent.click(dialog.getByRole('button', { name: 'Отменить выбор' }));
+  await waitFor(() =>
+    expect(dialog.getByRole('status').textContent).toContain('Выберите реципиента'),
+  );
+  expect(readCurrentRecipient()).toBeNull();
+  expect(dialog.queryByText('Иванов Иван Иванович')).toBeNull();
+  expect(dialog.queryByRole('button', { name: 'Отменить выбор' })).toBeNull();
+  expect(dialog.queryByRole('group', { name: 'Группа крови и антигены реципиента' })).toBeNull();
+  expect(screen.getByRole('table', { name: 'Графы 1–12 заявки' }).textContent).not.toContain(
+    'Иванов',
+  );
 });

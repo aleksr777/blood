@@ -1,3 +1,4 @@
+import { RecipientActionButton } from './recipient-action-button';
 import { AnimatedReveal } from '../animated-reveal/animated-reveal';
 import { useState } from 'react';
 import type { RecipientRecord } from '../../storage/repositories/recipients';
@@ -55,16 +56,14 @@ export const RecipientListItem = ({
       {onAction && (
         <AnimatedReveal open={selected}>
           <div className={styles.personActions}>
-            <button
-              type="button"
-              className={current ? styles.cancelSelection : styles.action}
+            <RecipientActionButton
+              compact
+              action={current ? 'disconnect' : 'select'}
               onClick={() => {
                 if (current) void onDisconnectRecipient?.(recipient);
                 else void selectAsCurrent();
               }}
-            >
-              {current ? 'Отменить выбор' : 'Выбрать'}
-            </button>
+            />
           </div>
         </AnimatedReveal>
       )}

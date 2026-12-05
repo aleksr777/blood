@@ -101,7 +101,7 @@ it('uses a matching card without applying the new draft to that recipient', asyn
   fill();
   fireEvent.click(screen.getByRole('button', { name: 'Создать' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть данные совпадений' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Использовать реципиента' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Выбрать' }));
   await waitFor(() => expect(onExisting).toHaveBeenCalledWith(existing));
   expect(onCreate).not.toHaveBeenCalled();
   expect(existing.profile.recipientBirthDate).toBe('1980-01-01');

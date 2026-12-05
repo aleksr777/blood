@@ -27,7 +27,7 @@
   --notice-background: var(--ui-surface-soft);
   --notice-text: var(--ui-text-strong);
 
-  margin: 0.65rem 0 0;
+  margin: 0 0 0.85rem;
   border-left-color: var(--ui-accent);
 }
 
@@ -92,7 +92,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 1.5rem;
-  margin: 0;
+  margin: 0 0 1rem;
 }
 
 .summaryItem {
@@ -118,6 +118,17 @@
   line-height: var(--ui-line-height);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.summaryItem:first-child {
+  border-radius: var(--control-radius);
+  border: 0;
+  background: var(--ui-surface-soft);
+  padding: 0.65rem 0.85rem;
+}
+
+.summaryItem:first-child dd {
+  font-size: var(--ui-font-section);
 }
 
 @media (max-width: 680px) {

@@ -30,6 +30,7 @@ type Props = {
   previousTransfusionSuggestionReady?: boolean;
   persistReusableOptions: boolean;
   onOpenRecipients: () => void;
+  onRecipientDisconnected?: (recipientId: number) => void;
   onSelectRecipient: (recipient: RecipientRecord) => void | boolean | Promise<void | boolean>;
   onSave: (values: ProtocolValues) => void;
   onClose: (values: ProtocolValues) => void;
@@ -58,6 +59,7 @@ export const ProtocolEditorModal = ({
   previousTransfusionSuggestionReady,
   onOpenRecipients,
   onSelectRecipient,
+  onRecipientDisconnected,
   onSave,
   onClose,
 }: Props) => {
@@ -145,6 +147,7 @@ export const ProtocolEditorModal = ({
               ageReferenceDate={draft.transfusionDate}
               onOpenRecipients={handleOpenRecipients}
               onSelectRecipient={onSelectRecipient}
+              onRecipientDisconnected={onRecipientDisconnected}
             />
             {renderGeneralGroup(
               'Данные трансфузии',

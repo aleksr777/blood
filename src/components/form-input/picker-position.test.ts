@@ -14,5 +14,20 @@ it('keeps a calendar inside the viewport when the input is near the lower right 
     top: 540,
     bottom: 568,
   } as DOMRect);
-  expect(getPickerPosition(anchor, 288, 330)).toEqual({ top: 206, left: 24 });
+  expect(getPickerPosition(anchor, 288, 330)).toEqual({ top: 206, left: 24, maxHeight: 386 });
+});
+
+it('оставляет отступ под календарём в невысоком модальном окне', () => {
+  const panel = document.createElement('div');
+  panel.setAttribute('data-modal-scroll-viewport', '');
+  const anchor = panel.appendChild(document.createElement('button'));
+  vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ top: 100, bottom: 300 } as DOMRect);
+  vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue({
+    left: 30,
+    top: 230,
+    bottom: 260,
+  } as DOMRect);
+  const position = getPickerPosition(anchor, 200, 330);
+  expect(position.top).toBe(108);
+  expect(position.top + position.maxHeight).toBe(292);
 });

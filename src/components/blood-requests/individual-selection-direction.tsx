@@ -27,7 +27,7 @@ import {
   type BloodRequestRecord,
   type RecipientRecord,
 } from '../../storage/repositories/recipients';
-import { SiteNavigation } from '../site-navigation/site-navigation';
+import { RecipientToolbar } from '../site-navigation/recipient-toolbar';
 import { RecipientDatabaseModal } from '../transfusion-protocol/recipient-database-modal';
 import { formatRecipientAge } from '../transfusion-protocol/recipient-demographics';
 import {
@@ -936,8 +936,7 @@ export const IndividualSelectionDirection = () => {
     >
       <header className={`app-header ${styles.header}`}>
         <div className="toolbar-wrap">
-          <SiteNavigation
-            current="summary-request"
+          <RecipientToolbar
             showRecipient={!documentState.active}
             recipientName={currentRecipient?.fullName ?? ''}
             recipientAbo={currentRecipient?.profile.recipientAbo ?? ''}
@@ -1018,6 +1017,7 @@ export const IndividualSelectionDirection = () => {
             setRegistryOpen(true);
           }}
           onSelectRecipient={documentState.active ? () => false : selectRecipient}
+          onRecipientDisconnected={handleRecipientDisconnected}
           onClose={() => setEditor(null)}
           topContent={
             <fieldset className="ui-fieldset">

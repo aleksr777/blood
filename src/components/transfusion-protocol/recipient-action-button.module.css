@@ -1,0 +1,16 @@
+.database {
+  --button-background: var(--ui-accent-soft);
+  --button-hover-background: var(--ui-surface-hover);
+}
+
+.disconnect {
+  --button-background: var(--ui-on-accent);
+  --button-border: var(--ui-accent);
+  --button-text: var(--ui-accent);
+  --button-hover-background: var(--ui-on-accent);
+  --button-hover-border: var(--ui-accent-hover);
+}
+
+.disconnect:hover:not(:disabled) {
+  --button-text: var(--ui-accent-hover);
+}

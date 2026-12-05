@@ -578,6 +578,7 @@ export const TransfusionRegistration = () => {
           onChange={updatePatientDetails}
           onOpenRecipients={openRecipientsFromPatientDetails}
           onSelectRecipient={documentState.active ? () => false : selectRecipient}
+          onRecipientDisconnected={handleRecipientDisconnected}
           onClose={() => setPatientDetailsOpen(false)}
         />
       )}

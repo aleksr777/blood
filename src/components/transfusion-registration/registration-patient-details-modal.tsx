@@ -9,6 +9,7 @@ type Props = {
   values: ProtocolValues;
   onChange: (values: ProtocolValues) => void;
   onOpenRecipients: () => void;
+  onRecipientDisconnected?: (recipientId: number) => void;
   onSelectRecipient: (recipient: RecipientRecord) => boolean | Promise<boolean>;
   onClose: () => void;
 };
@@ -19,6 +20,7 @@ export const RegistrationPatientDetailsModal = ({
   onChange,
   onOpenRecipients,
   onSelectRecipient,
+  onRecipientDisconnected,
   onClose,
 }: Props) => (
   <Modal title="Данные реципиента" onClose={onClose} className={styles.large}>
@@ -30,6 +32,7 @@ export const RegistrationPatientDetailsModal = ({
       savedDocument={savedDocument}
       onOpenRecipients={onOpenRecipients}
       onSelectRecipient={onSelectRecipient}
+      onRecipientDisconnected={onRecipientDisconnected}
     />
   </Modal>
 );

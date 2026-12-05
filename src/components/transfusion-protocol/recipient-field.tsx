@@ -21,6 +21,7 @@ type Props = {
   recipientId?: string;
   hideInput?: boolean;
   onChange: (value: string) => void;
+  onRecipientDisconnected?: (recipientId: number) => void;
   onSelectRecipient: (recipient: RecipientRecord) => void | boolean | Promise<void | boolean>;
   onOpenRecipients: () => void;
 };
@@ -31,6 +32,7 @@ export const RecipientField = ({
   hideInput = false,
   onChange,
   onSelectRecipient,
+  onRecipientDisconnected,
   onOpenRecipients,
 }: Props) => {
   const [newRecipientOpen, setNewRecipientOpen] = useSessionState(
@@ -91,6 +93,8 @@ export const RecipientField = ({
         onCreate={() => setNewRecipientOpen(true)}
         onEdit={() => void openSelectedRecipient()}
         onOpenRecipients={onOpenRecipients}
+        recipientId={selectedId}
+        onRecipientDisconnected={onRecipientDisconnected}
       />
       {error && (
         <div className={styles.error} role="alert">

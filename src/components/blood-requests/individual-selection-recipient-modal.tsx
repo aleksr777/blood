@@ -11,6 +11,7 @@ type Props = {
   values: ProtocolValues;
   onRecipientChange: (values: ProtocolValues) => void | Promise<void>;
   onOpenRecipients: () => void;
+  onRecipientDisconnected?: (recipientId: number) => void;
   onSelectRecipient: (recipient: RecipientRecord) => void | boolean | Promise<void | boolean>;
   onClose: () => void;
   topContent?: ReactNode;
@@ -23,6 +24,7 @@ export const IndividualSelectionRecipientModal = ({
   onRecipientChange,
   onOpenRecipients,
   onSelectRecipient,
+  onRecipientDisconnected,
   onClose,
   topContent,
   children,
@@ -39,6 +41,7 @@ export const IndividualSelectionRecipientModal = ({
       onChange={(changes) => void onRecipientChange(changes)}
       onOpenRecipients={onOpenRecipients}
       onSelectRecipient={onSelectRecipient}
+      onRecipientDisconnected={onRecipientDisconnected}
     />
     {hasSelectedRecipient(values.recipientId) && children && (
       <div className={styles.examination}>{children}</div>

@@ -41,11 +41,11 @@ it('puts the new-recipient action before the recipient list when no patient is s
   );
   expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
     'Новый реципиент',
-    'Реципиенты',
+    'База данных реципиентов',
   ]);
   fireEvent.click(screen.getByRole('button', { name: 'Новый реципиент' }));
   expect(screen.getByRole('dialog', { name: 'Новый реципиент' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Реципиенты' }));
+  fireEvent.click(screen.getByRole('button', { name: 'База данных реципиентов' }));
   expect(onOpenRecipients).toHaveBeenCalledOnce();
 });
 
@@ -65,7 +65,7 @@ it('opens the selected patient record and applies edits to the current form', as
     />,
   );
   expect(screen.queryByRole('button', { name: 'Новый реципиент' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Данные реципиента' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Редактировать данные реципиента' }));
   await waitFor(() => expect(repository.get).toHaveBeenCalledWith(7));
   fireEvent.click(await screen.findByRole('button', { name: 'Сохранить' }));
   await waitFor(() =>

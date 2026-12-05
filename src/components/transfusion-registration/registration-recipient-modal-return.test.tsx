@@ -73,7 +73,7 @@ it('returns to registration recipient data after the recipient list closes', asy
   ).toBeNull();
   expect(within(source).queryByText('Дата рождения')).toBeNull();
   expect(within(source).getByRole('button', { name: 'Новый реципиент' })).toBeTruthy();
-  fireEvent.click(within(source).getByRole('button', { name: 'Реципиенты' }));
+  fireEvent.click(within(source).getByRole('button', { name: 'База данных реципиентов' }));
   expect(screen.queryByRole('dialog', { name: 'Данные реципиента' })).toBeNull();
   fireEvent.click(
     within(screen.getByRole('dialog', { name: 'Реципиенты' })).getByText('Закрыть список'),

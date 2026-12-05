@@ -102,7 +102,7 @@ export const SiteNavigation = ({
           className={`${ui.secondaryButton} ${ui.toolbarButton} secondary-button`}
           onClick={onOpenRecipients}
         >
-          Реципиенты
+          База данных реципиентов
         </button>
       </div>
     </div>

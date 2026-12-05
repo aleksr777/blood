@@ -14,6 +14,10 @@
   justify-content: flex-end;
 }
 
+.actions {
+  flex-wrap: wrap;
+}
+
 .actions,
 .footer {
   display: flex;

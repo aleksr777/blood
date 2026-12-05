@@ -15,7 +15,7 @@ vi.mock('../transfusion-protocol/recipient-database-modal', () => ({
 
 const openRecipientListAndReturn = (title: string) => {
   const source = screen.getByRole('dialog', { name: title });
-  fireEvent.click(within(source).getByRole('button', { name: 'Реципиенты' }));
+  fireEvent.click(within(source).getByRole('button', { name: 'База данных реципиентов' }));
   expect(screen.queryByRole('dialog', { name: title })).toBeNull();
   fireEvent.click(
     within(screen.getByRole('dialog', { name: 'Реципиенты' })).getByText('Закрыть список'),
@@ -40,7 +40,7 @@ it('returns to recipient data in the component request', async () => {
   fireEvent.click(
     within(screen.getByRole('dialog', { name: 'Данные реципиента' })).getByText('Close modal'),
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Реципиенты' }));
+  fireEvent.click(screen.getByRole('button', { name: 'База данных реципиентов' }));
   fireEvent.click(
     within(screen.getByRole('dialog', { name: 'Реципиенты' })).getByText('Закрыть список'),
   );

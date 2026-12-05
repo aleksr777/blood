@@ -1,8 +1,11 @@
+import { RecipientDisconnectButton } from './recipient-disconnect-button';
 import ui from '../../styles/ui';
 import { FormInput } from '../form-input/form-input';
 import styles from './recipient-field.module.css';
 
 type Props = {
+  recipientId: number;
+  onRecipientDisconnected?: (recipientId: number) => void;
   value: string;
   hideInput: boolean;
   hasSelectedRecipient: boolean;
@@ -14,6 +17,8 @@ type Props = {
 };
 
 export const RecipientFieldControl = ({
+  recipientId,
+  onRecipientDisconnected,
   value,
   hideInput,
   hasSelectedRecipient,
@@ -40,15 +45,21 @@ export const RecipientFieldControl = ({
         disabled={loadingRecipient}
         onClick={hasSelectedRecipient ? onEdit : onCreate}
       >
-        {hasSelectedRecipient ? 'Данные реципиента' : 'Новый реципиент'}
+        {hasSelectedRecipient ? 'Редактировать данные реципиента' : 'Новый реципиент'}
       </button>
       <button
         type="button"
         className={`${ui.secondaryButton} ${ui.toolbarButton} secondary-button`}
         onClick={onOpenRecipients}
       >
-        Реципиенты
+        База данных реципиентов
       </button>
+      {hasSelectedRecipient && onRecipientDisconnected && (
+        <RecipientDisconnectButton
+          recipientId={recipientId}
+          onDisconnected={onRecipientDisconnected}
+        />
+      )}
     </div>
   </div>
 );

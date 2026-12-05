@@ -759,6 +759,7 @@ export const ComponentRequest = () => {
             setRegistryOpen(true);
           }}
           onSelectRecipient={documentState.active ? () => false : selectRecipient}
+          onRecipientDisconnected={handleRecipientDisconnected}
           onClose={() => setEditor(null)}
         >
           <ComponentRequestRecipientExamination

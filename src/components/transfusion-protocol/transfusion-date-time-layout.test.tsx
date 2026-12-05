@@ -33,7 +33,7 @@ it('places age after birth date and groups the transfusion date and times', () =
       onClose={vi.fn()}
     />,
   );
-  const recipient = screen.getByRole('group', { name: 'Данные реципиента' });
+  const recipient = screen.getByRole('group', { name: 'Реципиент' });
   const summary = recipient.querySelector('dl');
   expect(summary?.classList.contains(patientStyles.summary)).toBe(true);
   expect(

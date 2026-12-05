@@ -17,6 +17,7 @@ type Props = {
   requireSelection?: boolean;
   displayOnly?: boolean;
   onOpenRecipients?: () => void;
+  onRecipientDisconnected?: (recipientId: number) => void;
   onSelectRecipient?: (recipient: RecipientRecord) => void | boolean | Promise<void | boolean>;
 };
 
@@ -31,6 +32,7 @@ export const PatientDetailsFields = ({
   displayOnly = false,
   onOpenRecipients,
   onSelectRecipient,
+  onRecipientDisconnected,
 }: Props) => {
   if (displayOnly) {
     return (
@@ -41,6 +43,7 @@ export const PatientDetailsFields = ({
         ageReferenceDate={ageReferenceDate}
         onOpenRecipients={onOpenRecipients}
         onSelectRecipient={onSelectRecipient}
+        onRecipientDisconnected={onRecipientDisconnected}
       />
     );
   }
@@ -52,7 +55,7 @@ export const PatientDetailsFields = ({
 
   return (
     <fieldset className={styles.group}>
-      <legend>Данные реципиента</legend>
+      <legend>Реципиент</legend>
       <div className={styles.grid}>
         {canSelectRecipient || needsRecipient ? (
           <div className={styles.name}>
@@ -70,6 +73,7 @@ export const PatientDetailsFields = ({
                 onChange={(value) => change('recipientName', value)}
                 onOpenRecipients={onOpenRecipients}
                 onSelectRecipient={onSelectRecipient}
+                onRecipientDisconnected={onRecipientDisconnected}
               />
             )}
           </div>

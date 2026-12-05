@@ -1018,6 +1018,7 @@ export const IndividualSelectionDirection = () => {
             setRegistryOpen(true);
           }}
           onSelectRecipient={documentState.active ? () => false : selectRecipient}
+          onRecipientDisconnected={handleRecipientDisconnected}
           onClose={() => setEditor(null)}
           topContent={
             <fieldset className="ui-fieldset">

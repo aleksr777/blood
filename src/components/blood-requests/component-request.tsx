@@ -25,7 +25,7 @@ import {
   type BloodRequestRecord,
   type RecipientRecord,
 } from '../../storage/repositories/recipients';
-import { SiteNavigation } from '../site-navigation/site-navigation';
+import { RecipientToolbar } from '../site-navigation/recipient-toolbar';
 import { RecipientDatabaseModal } from '../transfusion-protocol/recipient-database-modal';
 import { resetRecipientFieldDialogState } from '../transfusion-protocol/recipient-field-session';
 import { formatRecipientAge } from '../transfusion-protocol/recipient-demographics';
@@ -688,8 +688,7 @@ export const ComponentRequest = () => {
     >
       <header className={`app-header ${styles.header}`}>
         <div className="toolbar-wrap">
-          <SiteNavigation
-            current="component-request"
+          <RecipientToolbar
             showRecipient={!documentState.active}
             recipientName={currentRecipient?.fullName ?? ''}
             recipientAbo={currentRecipient?.profile.recipientAbo ?? ''}

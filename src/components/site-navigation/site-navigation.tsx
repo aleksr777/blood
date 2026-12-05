@@ -1,18 +1,10 @@
-import { RecipientActionButton } from '../transfusion-protocol/recipient-action-button';
+import { useEffect, useRef, useState } from 'react';
+import styles from './site-navigation.module.css';
 
-type Props = {
-  current: 'protocol' | 'registration' | 'summary-request' | 'component-request';
-  recipientName?: string;
-  recipientAbo?: string;
-  recipientRh?: string;
-  currentRecipientAvailable?: boolean;
-  onOpenCurrentRecipient?: () => void;
-  onOpenRecipients: () => void;
-  showRecipient?: boolean;
-};
+export type AppPage = 'protocol' | 'registration' | 'summary-request' | 'component-request';
 
 type NavigationItem = {
-  id: Props['current'];
+  id: AppPage;
   href: string;
   label: string;
 };
@@ -40,65 +32,63 @@ const items: NavigationItem[] = [
   },
 ];
 
-export const SiteNavigation = ({
-  current,
-  recipientName = '',
-  recipientAbo = '',
-  recipientRh = '',
-  currentRecipientAvailable = false,
-  onOpenCurrentRecipient,
-  onOpenRecipients,
-  showRecipient = true,
-}: Props) => {
-  const name = recipientName.trim();
-  const bloodGroup = [recipientAbo.trim(), recipientRh.trim()].filter(Boolean).join(' ');
+export const SiteNavigation = ({ current }: { current: AppPage }) => {
+  const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const dismissOutside = (event: Event) => {
+      if (event.target instanceof Node && !panel.current?.contains(event.target)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('focusin', dismissOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
 
   return (
-    <div className="site-navigation-block">
-      <div className="site-navigation-row">
-        <nav className="site-navigation" aria-label="Разделы сайта">
-          {items.map((item) =>
-            item.id === current ? (
-              <span
-                key={item.id}
-                className="site-navigation__link site-navigation__link--current"
-                aria-current="page"
-              >
-                {item.label}
-              </span>
-            ) : (
-              <a key={item.id} href={item.href} className="site-navigation__link">
-                {item.label}
-              </a>
-            ),
-          )}
-        </nav>
-      </div>
-
-      <div className="site-current-recipient-row">
-        {showRecipient && (
-          <button
-            type="button"
-            className={`current-recipient-summary${name ? '' : ' current-recipient-summary--empty'}`}
-            title={name ? `Текущий реципиент: ${name}` : 'Текущий реципиент не выбран'}
-            disabled={!currentRecipientAvailable}
-            onClick={onOpenCurrentRecipient}
-          >
-            <span className="current-recipient-summary__label">Текущий реципиент:</span>
-            {name ? (
-              <>
-                <strong className="current-recipient-summary__name">{name}</strong>
-                {bloodGroup && (
-                  <span className="current-recipient-summary__blood-group">{bloodGroup}</span>
-                )}
-              </>
-            ) : (
-              <span className="current-recipient-summary__empty">не выбран</span>
-            )}
-          </button>
+    <nav ref={panel} className={styles.panel} aria-label="Бланки">
+      <div className={styles.heading}>Бланки</div>
+      <button
+        ref={trigger}
+        type="button"
+        className={styles.toggle}
+        aria-expanded={open}
+        aria-controls="form-links"
+        onClick={() => setOpen(!open)}
+      >
+        Меню бланков
+      </button>
+      <div id="form-links" className={styles.links} data-open={open}>
+        {items.map((item) =>
+          item.id === current ? (
+            <span key={item.id} className={styles.link} aria-current="page">
+              {item.label}
+            </span>
+          ) : (
+            <a
+              key={item.id}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className={styles.link}
+            >
+              {item.label}
+            </a>
+          ),
         )}
-        <RecipientActionButton action="database" compact onClick={onOpenRecipients} />
       </div>
-    </div>
+    </nav>
   );
 };

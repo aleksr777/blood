@@ -2,7 +2,7 @@ import { AnimatedMessage } from '../animated-reveal/animated-message';
 import ui from '../../styles/ui';
 import { printPageLabel } from '../../domain/print-page-label';
 import { useEffect, useState } from 'react';
-import { SiteNavigation } from '../site-navigation/site-navigation';
+import { RecipientToolbar } from '../site-navigation/recipient-toolbar';
 import { WarningNotice } from '../warning-notice/warning-notice';
 import { SavedDocumentBar } from '../saved-document/saved-document-bar';
 import type { SavedDocumentControls } from '../saved-document/use-document-state';
@@ -84,8 +84,7 @@ export const ProtocolToolbar = ({
   return (
     <header className="app-header">
       <div className="toolbar-wrap">
-        <SiteNavigation
-          current="protocol"
+        <RecipientToolbar
           showRecipient={!document?.record}
           recipientName={currentRecipientName}
           recipientAbo={currentRecipientAbo}

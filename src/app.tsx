@@ -5,8 +5,8 @@ import CustomScrollbar from './components/scrollbar/custom-scrollbar';
 import { TransfusionProtocol } from './components/transfusion-protocol/transfusion-protocol';
 import { TransfusionRegistration } from './components/transfusion-registration/transfusion-registration';
 import { installPrintKeyboardGuard } from './domain/print-keyboard-guard';
+import { SiteNavigation, type AppPage } from './components/site-navigation/site-navigation';
 
-type AppPage = 'protocol' | 'registration' | 'summary-request' | 'component-request';
 type TransitionPhase = 'idle' | 'leaving' | 'entering';
 
 const TRANSITION_DURATION_MS = 160;
@@ -75,6 +75,7 @@ const App = () => {
 
   return (
     <>
+      <SiteNavigation current={page} />
       <div
         className="app-page-transition"
         data-transition-phase={transitionPhase}

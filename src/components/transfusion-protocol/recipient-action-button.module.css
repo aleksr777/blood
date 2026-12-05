@@ -1,0 +1,12 @@
+.database {
+  --button-background: var(--ui-accent-soft);
+  --button-hover-background: var(--ui-surface-hover);
+}
+
+.disconnect {
+  --button-background: var(--ui-warning-soft);
+  --button-border: var(--ui-warning-border);
+  --button-text: var(--ui-warning-text);
+  --button-hover-background: var(--ui-warning-soft);
+  --button-hover-border: var(--ui-warning-text);
+}

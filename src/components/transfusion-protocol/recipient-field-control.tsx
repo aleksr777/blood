@@ -1,5 +1,5 @@
+import { RecipientActionButton } from './recipient-action-button';
 import { RecipientDisconnectButton } from './recipient-disconnect-button';
-import ui from '../../styles/ui';
 import { FormInput } from '../form-input/form-input';
 import styles from './recipient-field.module.css';
 
@@ -39,21 +39,12 @@ export const RecipientFieldControl = ({
       />
     )}
     <div className={styles.actions}>
-      <button
-        type="button"
-        className={styles.primary}
+      <RecipientActionButton
+        action={hasSelectedRecipient ? 'edit' : 'create'}
         disabled={loadingRecipient}
         onClick={hasSelectedRecipient ? onEdit : onCreate}
-      >
-        {hasSelectedRecipient ? 'Редактировать данные реципиента' : 'Новый реципиент'}
-      </button>
-      <button
-        type="button"
-        className={`${ui.secondaryButton} ${ui.toolbarButton} secondary-button`}
-        onClick={onOpenRecipients}
-      >
-        База данных реципиентов
-      </button>
+      />
+      <RecipientActionButton action="database" onClick={onOpenRecipients} />
       {hasSelectedRecipient && onRecipientDisconnected && (
         <RecipientDisconnectButton
           recipientId={recipientId}

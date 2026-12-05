@@ -63,7 +63,7 @@ export const RecipientDatabaseDialogs = ({
         onClose={onCloseCreate}
         onCreate={onCreate}
         onExisting={onExisting}
-        existingActionLabel="Открыть реципиента"
+        existingAction="open"
       />
     )}
     {editing && (

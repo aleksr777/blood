@@ -107,7 +107,6 @@ export const RecipientField = ({
           onClose={() => setNewRecipientOpen(false)}
           onCreate={create}
           onExisting={select}
-          existingActionLabel="Использовать данные"
         />
       )}
       {editingRecipient && (

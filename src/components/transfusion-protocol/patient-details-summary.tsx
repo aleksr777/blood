@@ -41,17 +41,6 @@ export const PatientDetailsSummary = ({
   return (
     <fieldset className={styles.group}>
       <legend>Реципиент</legend>
-      {canSelect && (
-        <RecipientField
-          value={values.recipientName ?? ''}
-          recipientId={values.recipientId}
-          hideInput
-          onChange={() => undefined}
-          onOpenRecipients={onOpenRecipients}
-          onSelectRecipient={onSelectRecipient}
-          onRecipientDisconnected={onRecipientDisconnected}
-        />
-      )}
       {!savedDocument && !hasSelectedRecipient(values.recipientId) ? (
         <p className={styles.selectionNotice} role="status">
           Выберите реципиента из списка или создайте нового.
@@ -65,6 +54,17 @@ export const PatientDetailsSummary = ({
             </div>
           ))}
         </dl>
+      )}
+      {canSelect && (
+        <RecipientField
+          value={values.recipientName ?? ''}
+          recipientId={values.recipientId}
+          hideInput
+          onChange={() => undefined}
+          onOpenRecipients={onOpenRecipients}
+          onSelectRecipient={onSelectRecipient}
+          onRecipientDisconnected={onRecipientDisconnected}
+        />
       )}
     </fieldset>
   );

@@ -125,17 +125,7 @@
   gap: 0.4rem;
 }
 
-.createRecipient {
-  composes: ui-button ui-secondary-button ui-compact-button from global;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
 .secondaryAction {
-  composes: ui-button ui-secondary-button ui-compact-button from global;
-}
-
-.cancelSelection {
   composes: ui-button ui-secondary-button ui-compact-button from global;
 }
 
@@ -250,10 +240,6 @@
     align-items: flex-start;
     flex-direction: column;
   }
-}
-
-.action {
-  composes: ui-button ui-primary-button ui-compact-button from global;
 }
 
 .open {

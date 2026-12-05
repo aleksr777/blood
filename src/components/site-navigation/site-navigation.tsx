@@ -1,4 +1,4 @@
-import ui from '../../styles/ui';
+import { RecipientActionButton } from '../transfusion-protocol/recipient-action-button';
 
 type Props = {
   current: 'protocol' | 'registration' | 'summary-request' | 'component-request';
@@ -97,13 +97,7 @@ export const SiteNavigation = ({
             )}
           </button>
         )}
-        <button
-          type="button"
-          className={`${ui.secondaryButton} ${ui.toolbarButton} secondary-button`}
-          onClick={onOpenRecipients}
-        >
-          База данных реципиентов
-        </button>
+        <RecipientActionButton action="database" compact onClick={onOpenRecipients} />
       </div>
     </div>
   );

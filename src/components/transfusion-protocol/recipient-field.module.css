@@ -11,11 +11,12 @@
 
 .controlWithoutInput {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 
 .actions {
   flex-wrap: wrap;
+  width: 100%;
 }
 
 .actions,
@@ -24,8 +25,8 @@
   gap: 0.55rem;
 }
 
-.primary {
-  composes: ui-button ui-primary-button from global;
+.actions [data-recipient-action='disconnect'] {
+  margin-inline-start: auto;
 }
 
 .secondary {
@@ -110,8 +111,13 @@
     grid-template-columns: 1fr;
   }
 
-  .actions > button {
-    flex: 1 1 0;
+  .actions [data-recipient-action='disconnect'] {
+    margin-inline-start: 0;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

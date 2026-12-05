@@ -1,3 +1,4 @@
+import type { RecipientMatchAction } from './recipient-action-button';
 import { AnimatedMessage } from '../animated-reveal/animated-message';
 import { useState } from 'react';
 import { findRecipientsByName, type RecipientRecord } from '../../storage/repositories/recipients';
@@ -14,16 +15,15 @@ type Props = {
   onClose: () => void;
   onCreate: (fullName: string, values: ProtocolValues) => void | Promise<void>;
   onExisting: (recipient: RecipientRecord) => void | Promise<void>;
-  existingActionLabel?: string;
+  existingAction?: RecipientMatchAction;
 };
 
 const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('ru-RU');
-
 export const RecipientNewModal = ({
   onClose,
   onCreate,
   onExisting,
-  existingActionLabel = 'Использовать реципиента',
+  existingAction = 'select',
 }: Props) => {
   const sessionKey = `blood:ui:recipient-new:${window.location.hash}`;
   const [values, setValues] = useSessionState<ProtocolValues>(sessionKey, {}, isStringRecord);
@@ -95,7 +95,7 @@ export const RecipientNewModal = ({
           <RecipientMatchList
             matches={matches}
             busy={checking}
-            actionLabel={existingActionLabel}
+            action={existingAction}
             onBack={() => setViewing(false)}
             onUse={(recipient) => void selectExisting(recipient)}
           />

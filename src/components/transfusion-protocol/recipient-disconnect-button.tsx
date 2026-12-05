@@ -1,3 +1,4 @@
+import { RecipientActionButton } from './recipient-action-button';
 import { useRef, useState } from 'react';
 import { disconnectCurrentRecipientFromCurrentForms } from '../../storage/repositories/recipient-deletion';
 import styles from './recipient-field.module.css';
@@ -28,14 +29,11 @@ export const RecipientDisconnectButton = ({ recipientId, onDisconnected }: Props
 
   return (
     <>
-      <button
-        type="button"
-        className={styles.secondary}
+      <RecipientActionButton
+        action="disconnect"
         disabled={pending}
         onClick={() => void disconnect()}
-      >
-        Отменить выбор
-      </button>
+      />
       {error && (
         <span className={styles.error} role="alert">
           {error}

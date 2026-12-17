@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { revealEasing, startRevealTransition } from './reveal-transition';
 
 export const useRevealMotion = (
   ref: RefObject<HTMLDivElement>,
@@ -16,70 +17,85 @@ export const useRevealMotion = (
     root.inert = !open;
     if (!present) return;
 
-    let animation: Animation | null = null;
+    let cancelMotion: (() => void) | null = null;
     let target = -1;
     let active = true;
     const resize = () => {
       const next = open ? content.getBoundingClientRect().height : 0;
       if (Math.abs(next - target) < 0.5) return;
       target = next;
-      const from = animation ? root.getBoundingClientRect().height : height.current;
+      const from =
+        cancelMotion || (!open && root.style.height === 'auto')
+          ? root.getBoundingClientRect().height
+          : height.current;
       const opacity = Number.parseFloat(getComputedStyle(root).opacity) || 0;
-      animation?.cancel();
+      cancelMotion?.();
+      cancelMotion = null;
       root.style.height = `${from}px`;
       root.style.opacity = String(opacity);
       root.style.overflow = 'hidden';
-      const duration = Number.parseFloat(
+      const configuredDuration = Number.parseFloat(
         getComputedStyle(root).getPropertyValue('--reveal-duration'),
       );
+      const duration = Number.isFinite(configuredDuration) ? configuredDuration : 180;
       const finish = () => {
+        cancelMotion?.();
+        cancelMotion = null;
         height.current = next;
         root.style.height = open ? 'auto' : '0px';
         root.style.opacity = open ? '1' : '0';
         root.style.overflow = open ? 'visible' : 'hidden';
         delete root.dataset.animating;
-        animation?.cancel();
-        animation = null;
         if (!open) hiddenRef.current();
       };
-      if (
-        duration === 0 ||
-        !root.animate ||
-        (Math.abs(from - next) < 0.5 && opacity === Number(open))
-      ) {
+      if (duration <= 0 || (Math.abs(from - next) < 0.5 && opacity === Number(open))) {
         finish();
         return;
       }
       root.dataset.animating = 'true';
-      const current = root.animate(
-        [
-          { height: `${from}px`, opacity },
-          { height: `${next}px`, opacity: Number(open) },
-        ],
-        {
-          duration: Number.isFinite(duration) ? duration : 180,
-          easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
-          fill: 'both',
-        },
-      );
-      animation = current;
-      void current.finished
-        .then(() => {
-          if (active && animation === current) finish();
-        })
-        .catch(() => undefined);
+
+      if (typeof root.animate === 'function') {
+        let animation: Animation | null = null;
+        try {
+          animation = root.animate(
+            [
+              { height: `${from}px`, opacity },
+              { height: `${next}px`, opacity: Number(open) },
+            ],
+            { duration, easing: revealEasing, fill: 'both' },
+          );
+          if (animation.finished && typeof animation.finished.then === 'function') {
+            const current = animation;
+            const cancel = () => current.cancel();
+            cancelMotion = cancel;
+            const complete = () => {
+              if (active && cancelMotion === cancel) finish();
+            };
+            void animation.finished.then(complete, complete);
+            return;
+          }
+          animation.cancel();
+        } catch {
+          animation?.cancel();
+          // Older implementations may expose animate() without full Web Animations support.
+        }
+      }
+
+      cancelMotion = startRevealTransition(root, { next, open, duration }, finish);
+      if (!cancelMotion) finish();
     };
     resize();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
     observer?.observe(content);
     return () => {
       active = false;
-      if (animation) {
+      if (cancelMotion) {
         height.current = root.getBoundingClientRect().height;
+        const opacity = getComputedStyle(root).opacity;
+        cancelMotion();
         root.style.height = `${height.current}px`;
-        root.style.opacity = getComputedStyle(root).opacity;
+        root.style.opacity = opacity;
       }
-      animation?.cancel();
       observer?.disconnect();
       delete root.dataset.animating;
     };

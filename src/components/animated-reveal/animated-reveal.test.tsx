@@ -26,6 +26,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   if (originalAnimate) Object.defineProperty(HTMLElement.prototype, 'animate', originalAnimate);
   else Reflect.deleteProperty(HTMLElement.prototype, 'animate');
 });
@@ -64,8 +65,9 @@ it('ignores a cancelled closing completion when the panel is reopened quickly', 
   expect(screen.getByRole('button')).toBeDefined();
 });
 
-it('keeps the UI usable when the browser has no animation API', () => {
+it('keeps the UI usable when the browser supports neither animation mechanism', () => {
   Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+  vi.stubGlobal('CSS', undefined);
   const { rerender, container } = render(panel(true));
   expect(screen.getByRole('button')).toBeDefined();
   expect(container.querySelector<HTMLElement>('[data-animated-reveal]')!.style.height).toBe('auto');

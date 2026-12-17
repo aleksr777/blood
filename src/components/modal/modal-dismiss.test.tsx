@@ -10,13 +10,22 @@ vi.mock('./modal-scroll-lock', () => ({
 }));
 vi.mock('./modal-scroll-guards', () => ({ bindModalScrollGuards: () => () => undefined }));
 
+const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
+const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
+
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function () {
-    this.setAttribute('open', '');
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value: function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    },
   });
-  vi.spyOn(HTMLDialogElement.prototype, 'close').mockImplementation(function () {
-    this.removeAttribute('open');
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true,
+    value: function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    },
   });
 });
 
@@ -24,6 +33,10 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.useRealTimers();
+  if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, 'showModal', originalShow);
+  else Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+  if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, 'close', originalClose);
+  else Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
 });
 
 const finishAnimation = () => {

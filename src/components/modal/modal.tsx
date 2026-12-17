@@ -6,6 +6,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 import { createPortal } from 'react-dom';
+import ui from '../../styles/ui';
 import styles from './modal.module.css';
 import { useModalAutoHeight } from './use-modal-auto-height';
 import { useModalBehavior } from './use-modal-behavior';
@@ -38,13 +39,11 @@ const Modal = ({
   className?: string;
   dismissible?: boolean;
 }>) => {
-  const { ref, label, state, requestClose, requestPointerClose } = useModalBehavior(
-    onClose,
-    dismissible,
-  );
+  const { ref, label, state, requestClose } = useModalBehavior(onClose, dismissible);
   const contentRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
-  useModalAutoHeight(ref, contentRef, headerRef);
+  const footerRef = useRef<HTMLDivElement>(null);
+  useModalAutoHeight(ref, contentRef, { headerRef, footerRef });
 
   return createPortal(
     <dialog
@@ -57,9 +56,6 @@ const Modal = ({
         event.preventDefault();
         requestClose();
       }}
-      onClick={(event) => {
-        if (event.target === ref.current) requestPointerClose();
-      }}
     >
       <ModalCloseContext.Provider value={requestClose}>
         <div ref={headerRef} className={styles.header}>
@@ -68,7 +64,7 @@ const Modal = ({
               type="button"
               className={styles.close}
               aria-label="Close modal"
-              onClick={requestPointerClose}
+              onClick={requestClose}
             >
               ×
             </button>
@@ -82,6 +78,13 @@ const Modal = ({
             {children}
           </div>
         </div>
+        {dismissible && (
+          <div ref={footerRef} className={styles.footer}>
+            <button type="button" className={ui.primaryButton} onClick={requestClose}>
+              Готово
+            </button>
+          </div>
+        )}
       </ModalCloseContext.Provider>
     </dialog>,
     document.body,

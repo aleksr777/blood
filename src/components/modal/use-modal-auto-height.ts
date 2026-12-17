@@ -1,26 +1,19 @@
 import { useEffect, type RefObject } from 'react';
+import { getAddedElements, parsePixels } from './modal-height-utils';
 
 const SIZE_TOLERANCE_PX = 0.5;
 const SIZE_TRANSITION_FALLBACK_MS = 260;
 
-const parsePixels = (value: string) => {
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-};
-
-const getAddedElements = (node: Node) => {
-  if (!(node instanceof HTMLElement)) return [];
-  if (node.closest('[data-animated-reveal]')) return [];
-
-  // Fade the highest newly-added node only. Its descendants remain hidden with it
-  // and participate in layout, so the modal can measure the final height first.
-  return [node];
-};
-
 export const useModalAutoHeight = (
   dialogRef: RefObject<HTMLDialogElement | null>,
   contentRef: RefObject<HTMLDivElement | null>,
-  headerRef: RefObject<HTMLDivElement | null>,
+  {
+    headerRef,
+    footerRef,
+  }: {
+    headerRef: RefObject<HTMLDivElement | null>;
+    footerRef: RefObject<HTMLDivElement | null>;
+  },
 ) => {
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -75,7 +68,11 @@ export const useModalAutoHeight = (
         const dialogStyle = window.getComputedStyle(dialog);
         const borderHeight =
           parsePixels(dialogStyle.borderTopWidth) + parsePixels(dialogStyle.borderBottomWidth);
-        const naturalHeight = header.offsetHeight + content.offsetHeight + borderHeight;
+        const naturalHeight =
+          header.offsetHeight +
+          content.offsetHeight +
+          (footerRef.current?.offsetHeight ?? 0) +
+          borderHeight;
         if (naturalHeight <= 0) return;
 
         const parsedMaxHeight = Number.parseFloat(dialogStyle.maxHeight);
@@ -144,6 +141,7 @@ export const useModalAutoHeight = (
     const resizeObserver = new ResizeObserver(updateHeight);
     resizeObserver.observe(content);
     resizeObserver.observe(header);
+    if (footerRef.current) resizeObserver.observe(footerRef.current);
     contentMutationObserver.observe(content, { childList: true, subtree: true });
     dialog.addEventListener('transitionend', handleTransitionEnd);
     window.addEventListener('resize', updateHeight);
@@ -171,5 +169,5 @@ export const useModalAutoHeight = (
       delete dialog.dataset.contentRevealing;
       dialog.style.removeProperty('height');
     };
-  }, [dialogRef, contentRef, headerRef]);
+  }, [dialogRef, contentRef, headerRef, footerRef]);
 };

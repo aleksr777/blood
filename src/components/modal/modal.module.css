@@ -123,6 +123,17 @@
   padding-bottom: calc(var(--modal-padding) + 0.5rem);
 }
 
+.footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  border-top: 1px solid var(--ui-border);
+  padding: 0.8rem var(--modal-padding);
+  background: var(--ui-surface);
+}
+
 .header {
   position: relative;
   flex: 0 0 auto;
